@@ -1,96 +1,126 @@
-/* Hành trình chuyển đổi số USSH 2020–2030: trang trình chiếu
- * Nội dung (mốc từng năm, kế hoạch, chỉ số) lấy từ máy chủ: GET /api/noidung.
- * Khi mở không có máy chủ (Live Server), đọc thẳng data/noidung.json, chỉ để xem.
- * - Màn ngang từ 1000px: trình chiếu 1600x900 phóng theo màn hình.
- * - Điện thoại, máy tính bảng dọc: các trang xếp dọc để cuộn.
+/* Hành trình chuyển đổi số USSH: trang trình chiếu dựng hoàn toàn từ cấu hình.
+ *
+ * Nguồn dữ liệu (theo thứ tự): GET api/noidung → ../data/noidung.json → data/noidung.json
+ * Chế độ đặc biệt:
+ *   ?xemtruoc=1   khung xem trước trong trang quản trị (nhận dữ liệu qua postMessage)
+ *   ?nguoinoi=1   cửa sổ người trình bày (ghi chú, giờ, trang sau), đồng bộ qua BroadcastChannel
+ * Phím: ← → chuyển trang · F toàn màn hình · A tự chạy · N ghi chú người nói · Home/End
  */
 (function () {
   'use strict';
 
+  const Q = new URLSearchParams(location.search);
+  const PREVIEW = Q.get('xemtruoc') === '1';
+  const PRESENTER = Q.get('nguoinoi') === '1';
   const stage = document.getElementById('stage');
-  const YEARS = ['2020', '2021', '2022', '2023', '2024', '2025', '2026', '2027', '2028', '2029', '2030'];
-  let slides = [];
-  let cur = 0;
-  let mob = false;
-  let io = null;
+  const box = document.getElementById('slides');
+  const chan = 'BroadcastChannel' in window ? new BroadcastChannel('ussh-cds') : null;
 
+  let D = null;          // toàn bộ cấu hình
+  let C = {};            // cài đặt chung
+  let slides = [];       // phần tử <section> đang hiện
+  let cfgs = [];         // cấu hình tương ứng
+  let cur = 0, mob = false, io = null;
+
+  // ---------------------------------------------------------------- tiện ích
   const el = (tag, cls, text) => {
     const e = document.createElement(tag);
     if (cls) e.className = cls;
     if (text != null) e.textContent = String(text);
     return e;
   };
-  // Đường dẫn ảnh chỉ nhận ảnh nội bộ (assets/, uploads/) hoặc https
+  // "Những con số của *5 năm*" → phần trong dấu * được tô màu nhấn
+  function rich(tag, cls, text) {
+    const e = el(tag, cls);
+    String(text || '').split('*').forEach((part, i) => {
+      if (!part) return;
+      if (i % 2) e.appendChild(el('em', null, part)); else e.appendChild(document.createTextNode(part));
+    });
+    return e;
+  }
+  const lines = (tag, cls, text) => {
+    const e = el(tag, cls);
+    String(text || '').split('\n').forEach((l, i) => { if (i) e.appendChild(document.createElement('br')); e.appendChild(document.createTextNode(l)); });
+    return e;
+  };
   const safeImg = u => {
     u = String(u || '');
-    return /^(assets|uploads)\/[\w\-./]+\.(jpe?g|png|webp)$/i.test(u) || /^https:\/\//i.test(u) ? u : 'assets/img/campus.jpg';
+    return /^(assets\/img|uploads)\/[\w\-.]+\.(jpe?g|png|webp)$/i.test(u) ? u : '';
+  };
+  const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : d;
+  const rgba = (h, a) => {
+    const n = parseInt(h.slice(1), 16);
+    return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  };
+  const delay = k => ' a d' + Math.max(1, Math.min(5, k));
+
+  // ---------------------------------------------------------------- nền
+  function background(s, n) {
+    n = n || {};
+    const navy = hex(C.maunen, '#04223f');
+    const a = Math.max(0, Math.min(100, Number(n.dotoi == null ? 85 : n.dotoi))) / 100;
+    const shade = el('div', 'shade');
+    if (n.kieu === 'anh' && safeImg(n.anh)) {
+      const bg = el('div', 'bgph' + (n.chuyendong === false ? ' tinh' : ''));
+      bg.style.backgroundImage = 'url("' + safeImg(n.anh) + '")';
+      bg.style.backgroundPosition = { tren: 'center top', duoi: 'center bottom' }[n.vitri] || 'center';
+      s.appendChild(bg);
+      shade.style.background = 'linear-gradient(90deg,' + rgba(navy, a) + ' 0%,' + rgba(navy, a * 0.88) + ' 45%,' + rgba(navy, a * 0.4) + ' 100%)';
+    } else if (n.kieu === 'mau') {
+      shade.style.background = hex(n.mau1, navy);
+    } else {
+      shade.style.background = 'radial-gradient(1200px 700px at 80% 10%,' + hex(n.mau1, '#0b5c93') + ' 0%,' + navy + ' 55%,' + hex(n.mau2, '#021a33') + ' 100%)';
+    }
+    s.appendChild(shade);
+  }
+
+  // ---------------------------------------------------------------- các kiểu trang
+  const R = {};
+
+  R.bia = (t, pad) => {
+    if (t.hienlogo !== false) { const lg = el('img', 'logo a'); lg.src = 'assets/img/logo.png'; lg.alt = 'USSH'; pad.appendChild(lg); }
+    const k = el('div', 'cover-gap'); k.style.marginTop = '110px';
+    if (t.sukien) k.appendChild(el('span', 'kick' + delay(1), t.sukien));
+    pad.appendChild(k);
+    const h = el('h1', delay(2).trim());
+    h.appendChild(document.createTextNode(t.tieude1 || ''));
+    if (t.tieude2) { h.appendChild(document.createElement('br')); h.appendChild(el('em', null, t.tieude2)); }
+    pad.append(h, lines('p', 'lead' + delay(3), t.phude));
   };
 
-  // ---------- Nạp nội dung ----------
-  async function loadContent() {
-    for (const url of ['api/noidung', '../data/noidung.json', 'data/noidung.json']) {
-      try {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (r.ok) return await r.json();
-      } catch (_) { /* thử nguồn tiếp theo */ }
+  R.nam = (t, pad) => {
+    pad.className = 'pad yr ' + (t.bocuc || 'trai');
+    const left = el('div');
+    const big = el('div', 'bigyear a', t.nam);
+    big.appendChild(el('small', null, t.nhan));
+    left.append(big, el('p', 'theme' + delay(1), t.tieude));
+    if (t.sohangmuc) {
+      const c = el('div', 'count' + delay(2));
+      c.append(el('b', null, t.sohangmuc), el('span', null, t.nhansohangmuc || 'hạng mục triển khai'));
+      left.appendChild(c);
     }
-    return { namhoc: [], kehoach: [], chiso: [] };
-  }
-
-  // ---------- Dựng các trang theo năm ----------
-  function renderYears(list) {
-    const slot = document.getElementById('yearSlot');
-    list.forEach(y => {
-      const s = el('section', 'slide');
-      s.dataset.y = String(y.nam || '');
-      const bg = el('div', 'bgph');
-      bg.style.backgroundImage = 'url("' + safeImg(y.anh).replace(/"/g, '') + '")';
-      s.append(bg, el('div', 'shade'));
-      const pad = el('div', 'pad yr');
-      const left = el('div');
-      const big = el('div', 'bigyear a', y.nam);
-      big.appendChild(el('small', null, y.nhan));
-      left.append(big, el('p', 'theme a d1', y.tieude));
-      if (y.sohangmuc) {
-        const c = el('div', 'count a d2');
-        c.append(el('b', null, y.sohangmuc), el('span', null, 'hạng mục triển khai'));
-        left.appendChild(c);
-      }
-      const ul = el('ul', 'ms');
-      (y.moc || []).forEach((m, k) => {
-        const li = el('li', 'a d' + Math.min(5, k + 2));
-        li.appendChild(el('i', null, m.nhan));
-        li.appendChild(document.createTextNode(String(m.noidung || '')));
-        ul.appendChild(li);
-      });
-      pad.append(left, ul);
-      s.appendChild(pad);
-      slot.parentNode.insertBefore(s, slot);
+    const ul = el('ul', 'ms' + ((t.cacmoc || []).length > 2 && t.bocuc === 'giua' ? ' cot2' : ''));
+    (t.cacmoc || []).forEach((m, k) => {
+      const li = el('li', delay(k + 2).trim());
+      if (m.nhan) li.appendChild(el('i', null, m.nhan));
+      li.appendChild(document.createTextNode(String(m.noidung || '')));
+      ul.appendChild(li);
     });
+    pad.append(left, ul);
+  };
+
+  function head(t, pad) {
+    if (t.nhan) pad.appendChild(el('span', 'kick a', t.nhan));
+    if (t.tieude) pad.appendChild(rich('h2', 'a d1', t.tieude));
   }
 
-  function renderPlan(list) {
-    const g = document.getElementById('gPlan');
-    g.innerHTML = '';
-    list.forEach((p, k) => {
-      const c = el('div', 'pc a d' + Math.min(5, k + 2) + (k === 0 ? ' first' : ''));
-      c.append(el('div', 'n', p.nam), el('div', 't', p.uutien), el('div', 'h', p.ten));
-      const ul = el('ul');
-      (p.muc || []).forEach(m => ul.appendChild(el('li', null, m)));
-      c.appendChild(ul);
-      g.appendChild(c);
-    });
-    g.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(5, list.length)) + ',1fr)';
-  }
-
-  function cardsFor(list, box) {
-    box.innerHTML = '';
-    if (!list.length) {
-      box.appendChild(el('p', 'empty', 'Chưa có chỉ số. Nhập ở trang quản trị (nút ⚙).'));
-      return;
-    }
-    list.slice(0, 8).forEach((r, k) => {
-      const c = el('div', 'card a d' + Math.min(5, 1 + Math.floor(k / 2)));
+  R.chiso = (t, pad) => {
+    head(t, pad);
+    const g = el('div', 'grid');
+    const list = (D.chiso || []).filter(r => r.nhom === t.nhom).sort((a, b) => (+a.thutu || 0) - (+b.thutu || 0)).slice(0, t.toida || 8);
+    if (!list.length) g.appendChild(el('p', 'empty', 'Chưa có chỉ số. Nhập ở trang quản trị (nút ⚙).'));
+    list.forEach((r, k) => {
+      const c = el('div', 'card' + delay(1 + Math.floor(k / 2)));
       const b = el('b');
       const v = el('span', null, r.giatri);
       v.style.cssText = 'display:inline;font-size:inherit;color:inherit;margin:0';
@@ -99,53 +129,173 @@
       if (r.donvi) b.appendChild(el('small', null, r.donvi));
       c.append(b, el('p', null, r.ten));
       if (r.ghichu) c.appendChild(el('span', null, r.ghichu));
-      box.appendChild(c);
+      g.appendChild(c);
     });
-    box.style.gridTemplateColumns = 'repeat(' + Math.min(4, Math.max(1, list.length)) + ',1fr)';
-  }
-  function renderChiso(rows) {
-    const by = n => rows.filter(r => r.nhom === n).sort((a, b) => (+a.thutu || 0) - (+b.thutu || 0));
-    cardsFor(by('ketqua'), document.getElementById('gResult'));
-    cardsFor(by('muctieu'), document.getElementById('gTarget'));
+    g.style.gridTemplateColumns = 'repeat(' + Math.min(4, Math.max(1, list.length)) + ',1fr)';
+    pad.appendChild(g);
+    if (t.hienphanhe) {
+      const SUBS = [['Cổng thông tin, kênh số', 12], ['Đào tạo đại học', 11], ['Sau đại học', 6], ['Công tác sinh viên', 12], ['Học trực tuyến, thư viện', 4], ['Khoa học, đối ngoại', 4], ['Hành chính, tổ chức', 8], ['Tài chính', 7], ['Bảo đảm chất lượng', 2], ['Dịch vụ nền, tích hợp', 16], ['Cơ sở dữ liệu', 30], ['Kho dữ liệu, sao lưu', 4], ['Quản trị dữ liệu, điều hành', 7], ['AI, chatbot', 9], ['Hạ tầng, an toàn thông tin', 4], ['Công nghệ thông minh', 6], ['Tiện ích', 1]];
+      const s = el('div', 'subs a d4');
+      const lab = el('em', null, '143 hạng mục, 17 phân hệ:');
+      lab.style.cssText = 'border:0;background:none;font-weight:800;color:var(--gold)';
+      s.appendChild(lab);
+      SUBS.forEach(([n, k]) => { const e = el('em', null, n); e.appendChild(el('b', null, k)); s.appendChild(e); });
+      pad.appendChild(s);
+    }
+  };
+
+  R.hethong = (t, pad) => {
+    head(t, pad);
+    const g = el('div', 'sys a d2');
+    (t.nhomht || []).forEach(n => {
+      const d = el('div', 'grp');
+      d.style.setProperty('--c', hex(n.mau, '#F5B800'));
+      const h = el('h3', null, n.ten);
+      h.appendChild(el('span', null, (n.ds || []).length));
+      const ch = el('div', 'chips');
+      (n.ds || []).forEach(x => ch.appendChild(el('em', null, x)));
+      d.append(h, ch);
+      g.appendChild(d);
+    });
+    pad.appendChild(g);
+    if (t.chuthich) pad.appendChild(el('p', 'note a d3', t.chuthich));
+  };
+
+  R.kehoach = (t, pad) => {
+    head(t, pad);
+    if (t.mota) { const p = el('p', 'lead a d2', t.mota); p.style.marginTop = '12px'; pad.appendChild(p); }
+    const g = el('div', 'plan');
+    (t.cot || []).forEach((p, k) => {
+      const c = el('div', 'pc' + delay(k + 2) + (k === 0 ? ' first' : ''));
+      c.append(el('div', 'n', p.nam), el('div', 't', p.uutien), el('div', 'h', p.ten));
+      const ul = el('ul');
+      (p.muc || []).forEach(m => ul.appendChild(el('li', null, m)));
+      c.appendChild(ul);
+      g.appendChild(c);
+    });
+    g.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(5, (t.cot || []).length)) + ',1fr)';
+    pad.appendChild(g);
+  };
+
+  R.truocsau = (t, pad) => {
+    head(t, pad);
+    const g = el('div', 'ba');
+    const hd = el('div', 'r hd');
+    hd.append(el('div', null, 'Công việc'), el('div', null, 'Trước đây'), el('div'), el('div', null, 'Hiện nay'));
+    g.appendChild(hd);
+    (t.dong || []).forEach((r, k) => {
+      const row = el('div', 'r' + delay(k + 2));
+      row.append(el('div', 'v', r.viec), el('div', 't', r.truoc), el('div', 'ar', '→'), el('div', 's', r.sau));
+      g.appendChild(row);
+    });
+    pad.appendChild(g);
+  };
+
+  R.tiengnoi = (t, pad) => {
+    head(t, pad);
+    const g = el('div', 'qs');
+    (t.trich || []).forEach((q, k) => {
+      const c = el('div', 'q' + delay(k + 2));
+      c.append(el('p', null, q.noidung), el('span', null, q.nguoi ? '— ' + q.nguoi : ''));
+      g.appendChild(c);
+    });
+    g.style.gridTemplateColumns = 'repeat(' + Math.min(2, Math.max(1, (t.trich || []).length)) + ',1fr)';
+    pad.appendChild(g);
+  };
+
+  R.camon = (t, pad) => {
+    head(t, pad);
+    const ul = el('ul', 'ty');
+    (t.ds || []).forEach((x, k) => ul.appendChild(el('li', delay(k + 2).trim(), x)));
+    pad.appendChild(ul);
+  };
+
+  R.ket = (t, pad, s) => {
+    const lg = el('img', 'logo a'); lg.src = 'assets/img/logo.png'; lg.alt = 'USSH';
+    const h = el('h1', 'a d1 cover-gap');
+    h.style.marginTop = '120px';
+    h.appendChild(document.createTextNode(t.tieude1 || ''));
+    if (t.tieude2) { h.appendChild(document.createElement('br')); h.appendChild(el('em', null, t.tieude2)); }
+    pad.append(lg, h, lines('p', 'lead a d2', t.phude));
+    if (t.hienlogo70 !== false) { const y = el('img', 'y70 a d3'); y.src = 'assets/img/y70.png'; y.alt = '70 năm'; pad.appendChild(y); }
+    if (t.hienqr !== false && C.qr && C.qr.bat) pad.appendChild(qrBox());
+  };
+
+  function qrBox() {
+    const b = el('div', 'qrbox a d4');
+    let url = String(C.qr.url || '').trim();
+    if (!/^https?:\/\//i.test(url)) url = location.origin + location.pathname.replace(/quantri\.html$/, '');
+    try {
+      const q = qrcode(0, 'M');
+      q.addData(url);
+      q.make();
+      const img = el('img');
+      img.src = q.createDataURL(6, 0);
+      img.alt = 'Mã QR: ' + url;
+      b.appendChild(img);
+    } catch (_) { b.appendChild(el('p', null, url)); }
+    if (C.qr.chuthich) b.appendChild(el('p', null, C.qr.chuthich));
+    return b;
   }
 
-  // ---------- Hệ thống đang vận hành, 17 phân hệ (cố định) ----------
-  const SYS = [
-    ['Đào tạo', '#2aa3e0', ['Tuyển sinh đại học', 'Quản lý đào tạo đại học', 'Tuyển sinh sau đại học', 'Quản lý đào tạo sau đại học', 'Tra cứu điểm, chứng chỉ', 'Đăng ký thi tiếng Anh 6 bậc']],
-    ['Người học', '#2fbf71', ['Quản lý sinh viên', 'Quản lý sinh viên mới', 'Đăng ký lễ tốt nghiệp', 'Khảo sát trực tuyến']],
-    ['Hành chính', '#f39c12', ['Công văn đi, đến', 'Quản lý phòng họp', 'Lịch công tác', 'Kết luận của Ban Giám hiệu', 'Điểm danh cuộc họp']],
-    ['Tổ chức – Đảng – Đoàn', '#e5484d', ['Thông tin cán bộ', 'Đánh giá viên chức', 'Quản lý Đảng viên', 'Không gian văn hóa Hồ Chí Minh']],
-    ['Tài chính', '#a970ff', ['Quản lý học phí', 'Thu học phí trung tâm', 'Lương, thuế, bảo hiểm', 'Thù lao giảng dạy', 'Giao nhận hồ sơ', 'Kế toán', 'Hóa đơn điện tử']],
-    ['Dữ liệu và cơ sở vật chất', '#F5B800', ['Dữ liệu dùng chung, bảo đảm chất lượng', 'Quản lý cây xanh GreenUNI']]
-  ];
-  const gSys = document.getElementById('gSys');
-  SYS.forEach(([n, c, items]) => {
-    const d = el('div', 'grp');
-    d.style.setProperty('--c', c);
-    const h = el('h3', null, n);
-    h.appendChild(el('span', null, items.length));
-    const ch = el('div', 'chips');
-    items.forEach(t => ch.appendChild(el('em', null, t)));
-    d.append(h, ch);
-    gSys.appendChild(d);
-  });
-  const SUBS = [['Cổng thông tin, kênh số', 12], ['Đào tạo đại học', 11], ['Sau đại học', 6], ['Công tác sinh viên', 12], ['Học trực tuyến, thư viện', 4], ['Khoa học, đối ngoại', 4], ['Hành chính, tổ chức', 8], ['Tài chính', 7], ['Bảo đảm chất lượng', 2], ['Dịch vụ nền, tích hợp', 16], ['Cơ sở dữ liệu', 30], ['Kho dữ liệu, sao lưu', 4], ['Quản trị dữ liệu, điều hành', 7], ['AI, chatbot', 9], ['Hạ tầng, an toàn thông tin', 4], ['Công nghệ thông minh', 6], ['Tiện ích', 1]];
-  const gSubs = document.getElementById('gSubs');
-  const lab = el('em', null, '143 hạng mục, 17 phân hệ:');
-  lab.style.cssText = 'border:0;background:none;font-weight:800;color:#F5B800';
-  gSubs.appendChild(lab);
-  SUBS.forEach(([n, k]) => { const e = el('em', null, n); e.appendChild(el('b', null, k)); gSubs.appendChild(e); });
+  // ---------------------------------------------------------------- dựng cả bộ
+  function applySettings() {
+    const r = document.documentElement.style;
+    r.setProperty('--gold', hex(C.maunhan, '#F5B800'));
+    r.setProperty('--blue', hex(C.mauchinh, '#00689D'));
+    r.setProperty('--navy', hex(C.maunen, '#04223f'));
+    stage.style.background = hex(C.maunen, '#04223f');
+    if (C.tieudetab && !PREVIEW) document.title = C.tieudetab;
+    document.body.classList.toggle('noanim', C.hieuung === false);
+    document.getElementById('pg').classList.toggle('an', C.sotrang === false);
+    document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW;
+    document.getElementById('bPlay').hidden = !(C.tuchay && C.tuchay.bat);
+    document.getElementById('bNotes').hidden = !(C.ghichu && C.ghichu.bat);
+  }
 
-  // ---------- Bố cục, điều hướng ----------
+  function build(data, keepIndex) {
+    D = data || {};
+    C = D.caidat || {};
+    applySettings();
+    box.innerHTML = '';
+    cfgs = (D.trang || []).filter(t => t.bat !== false && R[t.kieu]);
+    slides = cfgs.map((t, i) => {
+      const s = el('section', 'slide');
+      s.dataset.y = String(t.moc || '');
+      s.dataset.i = i;
+      background(s, t.nen);
+      const pad = el('div', 'pad');
+      s.appendChild(pad);
+      try { R[t.kieu](t, pad, s); } catch (e) { pad.appendChild(el('p', 'empty', 'Lỗi dựng trang: ' + e.message)); }
+      box.appendChild(s);
+      return s;
+    });
+    buildRail();
+    cur = keepIndex != null ? Math.max(0, Math.min(slides.length - 1, keepIndex)) : cur;
+    setupMode();
+  }
+
+  // ---------------------------------------------------------------- thanh năm
   const ryrs = document.getElementById('ryrs');
   const rfill = document.getElementById('rfill');
-  YEARS.forEach(y => {
-    const d = el('div', 'y' + (+y > 2025 ? ' fut' : ''), y);
-    d.onclick = () => { const i = slides.findIndex(s => s.dataset.y === y); if (i >= 0) go(i); };
-    ryrs.appendChild(d);
-  });
+  let years = [];
+  function buildRail() {
+    const tn = C.thanhnam || {};
+    const rail = document.getElementById('rail');
+    rail.classList.toggle('an', tn.bat === false);
+    ryrs.innerHTML = '';
+    const tu = Number(tn.tu) || 2020, den = Number(tn.den) || 2030, now = Number(tn.hientai) || 2025;
+    years = [];
+    for (let y = tu; y <= den && years.length < 30; y++) years.push(String(y));
+    years.forEach(y => {
+      const d = el('div', 'y' + (+y > now ? ' fut' : ''), y);
+      d.onclick = e => { e.stopPropagation(); const i = cfgs.findIndex(t => String(t.moc) === y); if (i >= 0) go(i); };
+      ryrs.appendChild(d);
+    });
+  }
 
-  const isMobile = () => innerWidth < 1000 || innerHeight > innerWidth * 1.05;
+  // ---------------------------------------------------------------- bố cục, điều hướng
+  const isMobile = () => !PREVIEW && (innerWidth < 1000 || innerHeight > innerWidth * 1.05);
   function fit() {
     const was = mob;
     mob = isMobile();
@@ -157,19 +307,23 @@
     s.querySelectorAll('.a,.bgph').forEach(x => { x.style.animation = 'none'; void x.offsetHeight; x.style.animation = ''; });
   }
   function go(i) {
+    if (!slides.length) return;
     i = Math.max(0, Math.min(slides.length - 1, i));
     cur = i;
     const s = slides[i];
     if (mob) { s.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
     slides.forEach((x, k) => x.classList.toggle('on', k === i));
     restart(s);
-    const idx = YEARS.indexOf(s.dataset.y);
+    const idx = years.indexOf(s.dataset.y);
     document.getElementById('rail').style.opacity = s.dataset.y ? 1 : 0;
     [...ryrs.children].forEach((d, k) => { d.classList.toggle('cur', k === idx); d.classList.toggle('done', idx >= 0 && k < idx); });
-    rfill.style.width = idx < 0 ? '0' : (idx / (YEARS.length - 1) * 100) + '%';
+    rfill.style.width = idx < 0 ? '0' : (idx / Math.max(1, years.length - 1) * 100) + '%';
     document.getElementById('pg').textContent = (i + 1) + ' / ' + slides.length;
     s.querySelectorAll('[data-count]').forEach(countUp);
-    history.replaceState(null, '', '#' + (i + 1));
+    if (!PREVIEW) history.replaceState(null, '', location.search + '#' + (i + 1));
+    if (!t0) t0 = Date.now();
+    updateNotes();
+    if (playing) schedule();
   }
   function setupMode() {
     if (io) { io.disconnect(); io = null; }
@@ -189,33 +343,100 @@
   }
   function countUp(x) {
     const raw = x.dataset.count, m = raw.match(/^([\d.,]+)(.*)$/);
-    if (!m) { x.textContent = raw; return; }
+    if (!m || C.hieuung === false) { x.textContent = raw; return; }
     const n = parseFloat(m[1].replace(/\./g, '').replace(',', '.'));
     if (isNaN(n)) { x.textContent = raw; return; }
-    const t0 = performance.now(), D = 1300, dec = m[1].includes(',');
+    const st = performance.now(), dur = 1300, dec = m[1].includes(',');
     (function f(t) {
-      const p = Math.min(1, (t - t0) / D), v = n * (1 - Math.pow(1 - p, 3));
+      const p = Math.min(1, (t - st) / dur), v = n * (1 - Math.pow(1 - p, 3));
       x.textContent = (dec ? v.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString('vi-VN')) + m[2];
       if (p < 1) requestAnimationFrame(f); else x.textContent = raw;
-    })(t0);
+    })(st);
   }
 
+  // ---------------------------------------------------------------- tự chạy
+  let playing = false, timer = null;
+  const autobar = document.getElementById('autobar');
+  function schedule() {
+    clearTimeout(timer);
+    const sec = Math.max(3, Math.min(120, Number(cfgs[cur] && cfgs[cur].giay) || Number(C.tuchay && C.tuchay.giay) || 10));
+    const bar = autobar.firstElementChild;
+    bar.style.transition = 'none'; bar.style.width = '0';
+    void bar.offsetWidth;
+    bar.style.transition = 'width ' + sec + 's linear'; bar.style.width = '100%';
+    timer = setTimeout(() => {
+      if (cur < slides.length - 1) go(cur + 1);
+      else if (C.tuchay && C.tuchay.lap !== false) go(0);
+      else setPlay(false);
+    }, sec * 1000);
+  }
+  function setPlay(on) {
+    if (!(C.tuchay && C.tuchay.bat) || mob) on = false;
+    playing = on;
+    document.getElementById('bPlay').classList.toggle('act', on);
+    document.getElementById('bPlay').textContent = on ? '❚❚' : '▶';
+    autobar.classList.toggle('on', on);
+    if (on) schedule(); else clearTimeout(timer);
+  }
+
+  // ---------------------------------------------------------------- ghi chú người nói
+  let t0 = 0;
+  const notes = document.getElementById('notes');
+  const fmt = ms => { const s = Math.floor(ms / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  function state() {
+    const t = cfgs[cur] || {}, n = cfgs[cur + 1];
+    return { kieu: 'trangthai', i: cur, tong: slides.length, ten: t.ten || '', ghichu: t.ghichu || '', sau: n ? (n.ten || '') : '(hết)', t0 };
+  }
+  function showState(st) {
+    document.getElementById('nText').textContent = (st.ten ? '[' + (st.i + 1) + '/' + st.tong + '] ' + st.ten + '\n' : '') + (st.ghichu || '(Trang này chưa có ghi chú)');
+    document.getElementById('nNext').textContent = st.sau;
+    t0 = st.t0 || t0;
+  }
+  function updateNotes() {
+    if (PREVIEW) return;
+    const st = state();
+    showState(st);
+    if (chan) chan.postMessage(st);
+  }
+  setInterval(() => { document.getElementById('nTimer').textContent = t0 ? fmt(Date.now() - t0) : '00:00'; }, 500);
+  function toggleNotes(v) {
+    if (!(C.ghichu && C.ghichu.bat)) v = false;
+    notes.hidden = !(v == null ? notes.hidden : v);
+    document.getElementById('bNotes').classList.toggle('act', !notes.hidden);
+  }
+  document.getElementById('nClose').onclick = () => toggleNotes(false);
+  document.getElementById('nPop').onclick = () => {
+    window.open(location.pathname + '?nguoinoi=1', 'ussh-nguoinoi', 'width=720,height=520');
+    toggleNotes(false);
+  };
+  if (chan) chan.onmessage = e => {
+    const m = e.data || {};
+    if (PRESENTER && m.kieu === 'trangthai') showState(m);
+    if (!PRESENTER && m.kieu === 'dieukhien') { if (m.d === 'hoi') updateNotes(); else go(cur + (m.d > 0 ? 1 : -1)); }
+  };
+
+  // ---------------------------------------------------------------- phím, chuột
   document.getElementById('bPrev').onclick = e => { e.stopPropagation(); go(cur - 1); };
   document.getElementById('bNext').onclick = e => { e.stopPropagation(); go(cur + 1); };
+  document.getElementById('bPlay').onclick = e => { e.stopPropagation(); setPlay(!playing); };
+  document.getElementById('bNotes').onclick = e => { e.stopPropagation(); toggleNotes(); };
   document.getElementById('bFull').onclick = e => {
     e.stopPropagation();
     try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (_) { /* không hỗ trợ */ }
   };
   addEventListener('keydown', e => {
-    if (mob) return;
-    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); go(cur + 1); }
-    if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
-    if (e.key === 'Home') go(0);
-    if (e.key === 'End') go(slides.length - 1);
-    if (e.key === 'f' || e.key === 'F') document.getElementById('bFull').click();
+    if (mob || PREVIEW || e.target.closest('input,textarea')) return;
+    const k = e.key;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); go(cur - 1); }
+    else if (k === 'Home') go(0);
+    else if (k === 'End') go(slides.length - 1);
+    else if (k === 'f' || k === 'F') document.getElementById('bFull').click();
+    else if (k === 'a' || k === 'A') setPlay(!playing);
+    else if (k === 'n' || k === 'N') toggleNotes();
   });
   stage.addEventListener('click', e => {
-    if (mob || e.target.closest('button,a,#rail')) return;
+    if (mob || PREVIEW || e.target.closest('button,a,#rail')) return;
     const r = stage.getBoundingClientRect();
     (e.clientX - r.left) > r.width * 0.3 ? go(cur + 1) : go(cur - 1);
   });
@@ -229,17 +450,45 @@
   });
   addEventListener('resize', fit);
 
-  // ---------- Khởi động ----------
+  // ---------------------------------------------------------------- khởi động
+  async function loadContent() {
+    for (const url of ['api/noidung', '../data/noidung.json', 'data/noidung.json']) {
+      try { const r = await fetch(url, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (_) { /* thử nguồn khác */ }
+    }
+    return { caidat: {}, trang: [], chiso: [] };
+  }
+
+  if (PRESENTER) {
+    document.body.classList.add('presenter');
+    notes.hidden = false;
+    document.getElementById('nPop').textContent = '← Trước';
+    document.getElementById('nPop').onclick = () => chan && chan.postMessage({ kieu: 'dieukhien', d: -1 });
+    document.getElementById('nClose').textContent = 'Sau →';
+    document.getElementById('nClose').onclick = () => chan && chan.postMessage({ kieu: 'dieukhien', d: 1 });
+    addEventListener('keydown', e => {
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) chan && chan.postMessage({ kieu: 'dieukhien', d: 1 });
+      if (['ArrowLeft', 'PageUp'].includes(e.key)) chan && chan.postMessage({ kieu: 'dieukhien', d: -1 });
+    });
+    if (chan) chan.postMessage({ kieu: 'dieukhien', d: 'hoi' });
+    return;
+  }
+
   mob = isMobile();
   fit();
+  if (PREVIEW) {
+    // Trang quản trị gửi dữ liệu chưa lưu để xem trước
+    addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data || e.data.kieu !== 'xemtruoc') return;
+      build(e.data.noidung, e.data.trang);
+    });
+    parent.postMessage({ kieu: 'xemtruoc-sansang' }, location.origin);
+    return;
+  }
   loadContent().then(d => {
-    renderYears(Array.isArray(d.namhoc) ? d.namhoc : []);
-    renderPlan(Array.isArray(d.kehoach) ? d.kehoach : []);
-    renderChiso(Array.isArray(d.chiso) ? d.chiso : []);
-    slides = [...document.querySelectorAll('.slide')];
     const h = parseInt((location.hash || '').slice(1), 10);
-    cur = isNaN(h) ? 0 : Math.max(0, Math.min(slides.length - 1, h - 1));
-    setupMode();
+    cur = isNaN(h) ? 0 : h - 1;
+    build(d, cur);
+    if (C.tuchay && C.tuchay.bat && C.tuchay.tudong) setPlay(true);
     window.__go = go;
   });
 })();

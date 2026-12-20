@@ -1,9 +1,9 @@
 # Hành trình chuyển đổi số USSH 2020–2030
 
-Trang trình chiếu cho Hội nghị viên chức, người lao động của Trường ĐH Khoa học Xã hội và Nhân văn, ĐHQG-HCM, kèm trang quản trị có đăng nhập để sửa nội dung.
+Trang trình chiếu cho Hội nghị viên chức, người lao động của Trường ĐH Khoa học Xã hội và Nhân văn, ĐHQG-HCM. Toàn bộ nội dung và cách hiển thị nằm trong cấu hình, sửa được ở trang quản trị có đăng nhập.
 
-- **Trang chiếu** (`/`): 12 trang gồm bìa, hành trình từng năm 2020–2025, kết quả, 32 hệ thống, Đề án 2026–2030, mục tiêu 2030 và trang kết.
-- **Trang quản trị** (`/quantri.html`): đăng nhập bằng tài khoản, mật khẩu để sửa nội dung từng năm, kế hoạch, chỉ số, tải ảnh và quản lý tài khoản.
+- **Trang chiếu** (`/`): dựng từ danh sách trang trong `data/noidung.json`.
+- **Trang quản trị** (`/quantri.html`): sửa từng trang, chỉ số, cài đặt chung, tài khoản; có khung xem trước cập nhật ngay khi sửa.
 
 ## Cài đặt và chạy
 
@@ -23,12 +23,48 @@ Trong VS Code có thể bấm F5 (cấu hình “Chạy máy chủ” đã có s
 | `COOKIE_SECURE=1` | Bật khi chạy qua HTTPS |
 | `TRUST_PROXY=1` | Bật khi đứng sau nginx, IIS (để lấy đúng IP người dùng) |
 
+## Cấu hình trang chiếu
+
+Mỗi trang là một mục trong danh sách, ở thẻ **Trang chiếu** của trang quản trị:
+
+- **Bật/tắt** từng trang, **kéo thả hoặc ▲▼** để đổi thứ tự, **Nhân bản**, **Xóa**, **+ Thêm trang**.
+- **Chung**: tên trong danh sách, năm hiện trên thanh năm, số giây riêng khi tự chạy.
+- **Nền**: ảnh (chọn có sẵn hoặc tải lên, chọn phần ảnh giữ lại trên/giữa/dưới, độ tối lớp phủ, bật tắt chuyển động), chuyển màu 2 màu, hoặc một màu.
+- **Nội dung**: tùy kiểu trang (bảng dưới). Trong tiêu đề, chữ đặt trong `*dấu sao*` được tô màu nhấn.
+- **Ghi chú người nói**: chỉ người trình bày thấy.
+
+| Kiểu trang | Nội dung sửa được |
+| --- | --- |
+| Bìa | Dòng nhãn, tiêu đề 2 dòng, phụ đề, hiện logo |
+| Một năm | Năm, nhãn, câu chủ đề, số nổi bật và chữ đi kèm, bố cục (năm trái / phải / trên), tối đa 10 mốc |
+| Chỉ số | Nhãn, tiêu đề, nhóm chỉ số (kết quả hoặc mục tiêu), số thẻ tối đa, hiện 17 phân hệ |
+| Hệ thống | Nhãn, tiêu đề, các nhóm (tên, màu, danh sách hệ thống), chú thích |
+| Kế hoạch | Nhãn, tiêu đề, mô tả, tối đa 6 cột năm |
+| Trước và sau | Các dòng: công việc, trước đây, hiện nay |
+| Tiếng nói người dùng | Tối đa 4 câu trích và người nói |
+| Cảm ơn | Danh sách đơn vị |
+| Kết thúc | Tiêu đề 2 dòng, phụ đề, logo 70 năm, mã QR |
+
+Trang **Trước và sau** và **Tiếng nói người dùng** đang tắt sẵn: nội dung mẫu cần được kiểm tra hoặc thay bằng câu trích thật trước khi bật.
+
+## Cài đặt chung (bật/tắt)
+
+| Mục | Tùy chọn |
+| --- | --- |
+| Giao diện | Tiêu đề tab, màu chính, màu nhấn, màu nền; hiệu ứng chuyển động; số trang; nút ⚙ |
+| Thanh năm | Bật/tắt, từ năm, đến năm, năm hiện tại (các năm sau hiện nét đứt) |
+| Tự chạy | Cho phép (nút ▶, phím A), tự chạy ngay khi mở, số giây mỗi trang, lặp lại |
+| Ghi chú người nói | Bật/tắt (nút ✎, phím N, cửa sổ người trình bày riêng) |
+| Mã QR | Bật/tắt, địa chỉ dẫn tới (trống = trang hiện tại), chú thích |
+
+**Cửa sổ người trình bày:** bấm N, rồi “Mở cửa sổ riêng”. Cửa sổ mới (kéo sang màn hình laptop) hiện ghi chú, đồng hồ, tên trang sau và nút chuyển trang, đồng bộ với màn chiếu.
+
 ## Phân quyền
 
 | Quyền | Được làm |
 | --- | --- |
 | **Quản trị cao nhất** | Mọi việc của Biên tập; thêm, khóa, xóa, đổi quyền, đặt lại mật khẩu tài khoản; xem nhật ký |
-| **Biên tập** | Sửa hành trình theo năm, kế hoạch, chỉ số; tải ảnh lên; đổi mật khẩu của mình |
+| **Biên tập** | Sửa trang chiếu, chỉ số, cài đặt chung; tải ảnh lên; đổi mật khẩu của mình |
 
 Người xem trang chiếu không cần đăng nhập.
 
@@ -52,12 +88,13 @@ Khi đưa lên mạng thật, nên chạy sau HTTPS (nginx hoặc IIS) và bật
 server.js              Máy chủ: trang tĩnh + API
 lib/auth.js            Tài khoản, mật khẩu, phiên đăng nhập
 tools/tao-admin.js     Tạo hoặc đặt lại tài khoản quản trị cao nhất
-data/noidung.json      Nội dung trang chiếu (năm, kế hoạch, chỉ số)
+data/noidung.json      Cấu hình: cài đặt chung, danh sách trang, chỉ số
 data/taikhoan.json     Tài khoản (tự tạo, KHÔNG đưa lên GitHub)
 data/.secret           Khóa ký phiên đăng nhập (tự tạo, KHÔNG đưa lên GitHub)
 public/index.html      Trang chiếu
 public/quantri.html    Trang quản trị
 public/js/, css/       Mã giao diện
+public/vendor/qrcode.js  Thư viện tạo mã QR (MIT, Kazuhiko Arase)
 public/assets/img/     Ảnh có sẵn (lấy từ hcmussh.edu.vn) và logo
 public/uploads/        Ảnh tải lên qua trang quản trị
 ```
@@ -70,6 +107,8 @@ public/uploads/        Ảnh tải lên qua trang quản trị
 | --- | --- |
 | Trang sau / trước | → ←, PageDown / PageUp, bấm chuột, vuốt |
 | Toàn màn hình | F |
+| Tự chạy / dừng | A |
+| Ghi chú người nói | N |
 | Trang đầu / cuối | Home / End |
 
 Màn ngang từ 1000px: trình chiếu 16:9 tự co theo màn hình. Điện thoại, máy tính bảng dọc: các trang xếp dọc để cuộn.
@@ -83,7 +122,7 @@ Mở `public/index.html` bằng Live Server (không chạy máy chủ) vẫn xem
 | GET | `/api/noidung` | Công khai |
 | POST | `/api/dangnhap`, `/api/dangxuat` | Công khai |
 | GET | `/api/toi`; POST `/api/toi/matkhau` | Đã đăng nhập |
-| PUT | `/api/noidung/namhoc`, `/kehoach`, `/chiso` | Biên tập |
+| PUT | `/api/noidung/trang`, `/caidat`, `/chiso` | Biên tập |
 | GET, POST | `/api/anh` | Biên tập |
 | GET, POST | `/api/taikhoan`; PUT, DELETE `/api/taikhoan/:ten` | Quản trị cao nhất |
 | GET | `/api/nhatky` | Quản trị cao nhất |
