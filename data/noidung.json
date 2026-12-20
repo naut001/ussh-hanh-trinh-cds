@@ -1,0 +1,306 @@
+{
+  "capnhat": "2026-12-21",
+  "namhoc": [
+    {
+      "nam": "2020",
+      "nhan": "Đặt nền hạ tầng",
+      "tieude": "Chuẩn bị “đường ray” cho mọi hệ thống số",
+      "sohangmuc": "",
+      "anh": "assets/img/campus.jpg",
+      "moc": [
+        {
+          "nhan": "10/2020",
+          "noidung": "Phòng máy chủ tại cơ sở Linh Xuân đi vào vận hành"
+        },
+        {
+          "nhan": "2019–2021",
+          "noidung": "Nâng cấp máy chủ, lưu trữ, mạng và bảo mật"
+        },
+        {
+          "nhan": "Hạ tầng",
+          "noidung": "Hệ thống quản lý mạng, sao lưu, ảo hóa"
+        }
+      ]
+    },
+    {
+      "nam": "2021",
+      "nhan": "Định hướng",
+      "tieude": "Chuyển đổi số trở thành chủ trương của Nhà trường",
+      "sohangmuc": "",
+      "anh": "assets/img/laptop.jpg",
+      "moc": [
+        {
+          "nhan": "07/05/2021",
+          "noidung": "Đảng ủy Trường ban hành Nghị quyết 07-NQ/ĐU về chuyển đổi số"
+        },
+        {
+          "nhan": "09/2021",
+          "noidung": "Hội đồng đánh giá luận văn, luận án trực tuyến"
+        },
+        {
+          "nhan": "11/2021",
+          "noidung": "Đào tạo trực tuyến kết hợp truyền thống"
+        },
+        {
+          "nhan": "2021–2022",
+          "noidung": "Hệ thống học tập trực tuyến LMS đưa vào sử dụng"
+        }
+      ]
+    },
+    {
+      "nam": "2022",
+      "nhan": "Đề án chuyển đổi số",
+      "tieude": "Bắt đầu số hóa công tác quản trị",
+      "sohangmuc": "13",
+      "anh": "assets/img/green.jpg",
+      "moc": [
+        {
+          "nhan": "04/01/2022",
+          "noidung": "Phê duyệt Đề án chuyển đổi số trong công tác quản trị giai đoạn 2021–2025"
+        },
+        {
+          "nhan": "Đào tạo",
+          "noidung": "Đăng ký môn học, thời khóa biểu, quản lý tuyển sinh"
+        },
+        {
+          "nhan": "Hành chính",
+          "noidung": "Công văn, lịch công tác, phòng họp, kiểm phiếu"
+        },
+        {
+          "nhan": "Tài chính",
+          "noidung": "Quản lý học phí, gạch nợ liên kết ngân hàng"
+        }
+      ]
+    },
+    {
+      "nam": "2023",
+      "nhan": "Mở rộng",
+      "tieude": "Dữ liệu được chuẩn hóa, website về chung một nhà",
+      "sohangmuc": "35",
+      "anh": "assets/img/reading.jpg",
+      "moc": [
+        {
+          "nhan": "Hạ tầng",
+          "noidung": "Tường lửa bảo vệ hệ thống; website các đơn vị chuyển về máy chủ của Trường"
+        },
+        {
+          "nhan": "Dữ liệu",
+          "noidung": "Chuẩn hóa dữ liệu sinh viên; đồng bộ dữ liệu với ĐHQG-HCM"
+        },
+        {
+          "nhan": "Người học",
+          "noidung": "Khảo sát trực tuyến, chatbot giai đoạn 1, ứng dụng di động"
+        },
+        {
+          "nhan": "Đào tạo",
+          "noidung": "Lịch thi, phòng học, thời khóa biểu cho sinh viên"
+        }
+      ]
+    },
+    {
+      "nam": "2024",
+      "nhan": "Tăng tốc",
+      "tieude": "Dịch vụ số đến tay người học và viên chức",
+      "sohangmuc": "60",
+      "anh": "assets/img/grad.jpg",
+      "moc": [
+        {
+          "nhan": "01/2024",
+          "noidung": "Ra mắt ứng dụng USSH-VNUHCM, có thẻ điện tử"
+        },
+        {
+          "nhan": "Văn bằng",
+          "noidung": "Tra cứu văn bằng, chứng chỉ trực tuyến"
+        },
+        {
+          "nhan": "Hành chính",
+          "noidung": "Ký số trên ứng dụng, lịch công tác toàn trường, thanh toán mã QR"
+        },
+        {
+          "nhan": "Quản trị",
+          "noidung": "Dữ liệu dùng chung, quản lý Đảng viên, đánh giá viên chức, xét tốt nghiệp"
+        }
+      ]
+    },
+    {
+      "nam": "2025",
+      "nhan": "Hoàn thiện",
+      "tieude": "Khép lại giai đoạn 1, chuẩn bị giai đoạn mới",
+      "sohangmuc": "27",
+      "anh": "assets/img/crowd.jpg",
+      "moc": [
+        {
+          "nhan": "04/2025",
+          "noidung": "Chương trình đột phá khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số"
+        },
+        {
+          "nhan": "Tuyển sinh",
+          "noidung": "Tuyển sinh đại học nhiều phân hệ, tuyển sinh và quản lý sau đại học"
+        },
+        {
+          "nhan": "Dữ liệu",
+          "noidung": "Số hóa văn bằng, chứng chỉ; sao lưu dữ liệu trên đám mây"
+        },
+        {
+          "nhan": "Con người",
+          "noidung": "Bình dân học vụ số, tập huấn AI; 610 người góp ý cho giai đoạn mới"
+        }
+      ]
+    }
+  ],
+  "kehoach": [
+    {
+      "nam": "2026",
+      "uutien": "Ưu tiên 1",
+      "ten": "Nền tảng",
+      "muc": [
+        "Phòng máy chủ, máy chủ AI, lưu trữ, sao lưu",
+        "Mạng, tường lửa, Wi-Fi",
+        "Website, ứng dụng cho đơn vị",
+        "Tích hợp và kiến trúc dữ liệu"
+      ]
+    },
+    {
+      "nam": "2027",
+      "uutien": "Ưu tiên 2",
+      "ten": "Hoàn thiện nghiệp vụ",
+      "muc": [
+        "Không gian học tập tại Thư viện",
+        "Giám sát an toàn thông tin tập trung",
+        "Đào tạo sau đại học",
+        "Hồ sơ học tập suốt đời, văn bằng số"
+      ]
+    },
+    {
+      "nam": "2028",
+      "uutien": "Ưu tiên 3",
+      "ten": "Khai thác dữ liệu",
+      "muc": [
+        "Kho dữ liệu dùng chung",
+        "Chatbot tuyển sinh, trợ lý học tập",
+        "Hệ thống đảm bảo chất lượng",
+        "Quản trị nội bộ, tài chính, khảo thí"
+      ]
+    },
+    {
+      "nam": "2029",
+      "uutien": "Ưu tiên 4",
+      "ten": "AI và nhận diện",
+      "muc": [
+        "Nhận diện khuôn mặt ra vào",
+        "Camera AI an ninh",
+        "AI hỗ trợ học tập, đào tạo",
+        "Cá nhân hóa lộ trình học"
+      ]
+    },
+    {
+      "nam": "2030",
+      "uutien": "Ưu tiên 5",
+      "ten": "Dự báo, chuyên sâu",
+      "muc": [
+        "Chương trình đào tạo về AI",
+        "Dự báo nhu cầu đào tạo",
+        "Điểm danh QR, RFID",
+        "VR/AR tham quan, hiện vật"
+      ]
+    }
+  ],
+  "chiso": [
+    {
+      "nhom": "ketqua",
+      "thutu": 1,
+      "giatri": "32",
+      "donvi": "",
+      "ten": "hệ thống số đang vận hành",
+      "ghichu": "Báo cáo tiến độ T9/2025"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 2,
+      "giatri": "120+",
+      "donvi": "",
+      "ten": "hạng mục CNTT được triển khai",
+      "ghichu": "2022–2025"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 3,
+      "giatri": "70",
+      "donvi": "",
+      "ten": "website đơn vị trên hạ tầng của Trường",
+      "ghichu": ""
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 4,
+      "giatri": "45.000+",
+      "donvi": "",
+      "ten": "văn bằng tra cứu trực tuyến",
+      "ghichu": "Cử nhân, thạc sĩ, cao đẳng"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 5,
+      "giatri": "11.768",
+      "donvi": "",
+      "ten": "môn học được mở trên LMS",
+      "ghichu": "2021–2022 đến 9/2024"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 6,
+      "giatri": "40.274",
+      "donvi": "",
+      "ten": "lượt sinh viên học trên LMS",
+      "ghichu": "2021–2022 đến 9/2024"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 7,
+      "giatri": "18",
+      "donvi": "",
+      "ten": "quy trình nghiệp vụ được số hóa",
+      "ghichu": ""
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 8,
+      "giatri": "610",
+      "donvi": "",
+      "ten": "người góp ý cho giai đoạn mới",
+      "ghichu": "429 sinh viên, 181 giảng viên"
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 1,
+      "giatri": "60",
+      "donvi": "",
+      "ten": "KPI có đơn vị chịu trách nhiệm",
+      "ghichu": ""
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 2,
+      "giatri": "25",
+      "donvi": "",
+      "ten": "quy trình có cam kết thời gian xử lý",
+      "ghichu": ""
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 3,
+      "giatri": "25",
+      "donvi": "",
+      "ten": "bộ dữ liệu dùng chung",
+      "ghichu": ""
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 4,
+      "giatri": "80",
+      "donvi": "%",
+      "ten": "báo cáo lấy trực tiếp từ hệ thống",
+      "ghichu": ""
+    }
+  ]
+}

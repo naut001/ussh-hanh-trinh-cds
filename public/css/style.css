@@ -74,34 +74,10 @@ h2{font-size:58px;font-weight:900;line-height:1.08;letter-spacing:-.01em;margin-
 .y70{width:190px;margin-top:30px}
 /* chrome */
 #nav{position:absolute;right:30px;top:26px;z-index:30;display:flex;gap:8px}
-#nav button{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;height:40px;min-width:40px;padding:0 12px;font-size:16px;cursor:pointer;font-family:inherit}
-#nav button:hover{background:rgba(255,255,255,.22)}
+#nav button,#nav a{display:inline-grid;place-items:center;text-decoration:none;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:10px;height:40px;min-width:40px;padding:0 12px;font-size:16px;cursor:pointer;font-family:inherit}
+#nav button:hover,#nav a:hover{background:rgba(255,255,255,.22)}
 #pg{position:absolute;left:96px;top:34px;z-index:30;font-size:15px;color:rgba(255,255,255,.55);letter-spacing:.1em}
-/* admin */
-#admin{position:fixed;inset:0;background:#f3f6fa;color:#14243a;z-index:100;display:none;overflow:auto}
-#admin.on{display:block}
-.ad{max-width:1100px;margin:0 auto;padding:28px 24px 80px}
-.ad header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.ad h1{font-size:28px;color:#04223f;margin:0;letter-spacing:0}
-.ad p.sub{color:#5b6b80;font-size:14px;margin-top:4px}
-.ad .btn{border:0;border-radius:8px;padding:10px 16px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
-.ad .pri{background:#00689D;color:#fff}.ad .sec{background:#e2e9f2;color:#14243a}.ad .del{background:none;color:#b42318;padding:8px}
-.ad h2{font-size:18px;color:#04223f;margin:28px 0 10px;letter-spacing:0}
-.ad table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.ad th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#5b6b80;text-align:left;padding:10px;background:#eef2f7}
-.ad td{padding:8px 10px;border-top:1px solid #edf1f6;vertical-align:top}
-.ad input,.ad select{width:100%;border:1px solid #cfd8e3;border-radius:6px;padding:8px 9px;font-size:14px;font-family:inherit;color:#14243a;background:#fff}
-.ad input:focus,.ad select:focus{outline:2px solid #00689D33;border-color:#00689D}
-.ad .w-val{width:120px}.ad .w-unit{width:90px}.ad .w-ord{width:64px}
-.ad .st{font-size:13px;color:#5b6b80;min-height:18px}
-.ad .ok{color:#1f8a4c}.ad .err{color:#b42318}
-.ad .msg{margin-top:12px;padding:10px 14px;border-radius:8px;background:#fff7e0;color:#7a5200;font-size:14px;display:none}
-.ad .msg.on{display:block}
-.ad .hint{font-size:13px;color:#5b6b80;margin-top:10px;line-height:1.5}
 
-/* ===== Admin: thanh công cụ ===== */
-.ad .tools{display:flex;gap:8px;flex-wrap:wrap}
-.ad .note2{margin-top:14px;padding:12px 14px;border-radius:8px;background:#e8f3fa;color:#0b4a6f;font-size:14px;line-height:1.55}
 
 /* ===== Điện thoại, máy tính bảng dọc: cuộn dọc thay cho trình chiếu ===== */
 body.mob,html:has(body.mob){overflow:auto;height:auto}
@@ -146,17 +122,7 @@ body.mob .subs em{font-size:13px;padding:6px 10px}
 body.mob .y70{width:130px}
 body.mob #rail,body.mob #pg{display:none}
 body.mob #nav{position:fixed;top:12px;right:12px}
-body.mob #nav button{height:36px;min-width:36px;background:rgba(4,34,63,.75);backdrop-filter:blur(6px)}
+body.mob #nav button,#nav a{display:inline-grid;place-items:center;text-decoration:none;height:36px;min-width:36px;background:rgba(4,34,63,.75);backdrop-filter:blur(6px)}
 body.mob #bFull{display:none}
 @media (min-width:600px){body.mob .grid{grid-template-columns:repeat(3,1fr)!important}body.mob .sys,body.mob .plan{grid-template-columns:repeat(2,1fr)}}
 
-/* bảng quản trị trên điện thoại */
-@media (max-width:760px){
-  .ad{padding:18px 14px 60px}
-  .ad table,.ad tbody,.ad tr,.ad td{display:block;width:100%}
-  .ad thead{display:none}
-  .ad tr{border-top:1px solid #e3e9f1;padding:10px 4px;display:grid;grid-template-columns:64px 1fr 80px;gap:8px}
-  .ad td{border:0;padding:0}
-  .ad td:nth-child(4),.ad td:nth-child(5),.ad td:nth-child(6){grid-column:1/-1}
-  .ad .w-val,.ad .w-unit,.ad .w-ord{width:auto}
-}

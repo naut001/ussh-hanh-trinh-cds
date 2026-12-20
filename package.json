@@ -1,7 +1,11 @@
 {
   "name": "ussh-hanh-trinh-cds",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Trang trình chiếu Hành trình chuyển đổi số USSH 2020–2030",
-  "scripts": { "start": "npx serve ." }
+  "description": "Trang trình chiếu Hành trình chuyển đổi số USSH 2020–2030, có trang quản trị đăng nhập",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "start": "node server.js",
+    "tao-admin": "node tools/tao-admin.js"
+  }
 }

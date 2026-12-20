@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản trị · Hành trình chuyển đổi số USSH</title>
+<link rel="icon" href="assets/img/y70.png">
+<link rel="stylesheet" href="css/quantri.css">
+</head>
+<body>
+
+<!-- Đăng nhập -->
+<main id="vLogin" class="login" hidden>
+  <form id="fLogin" class="box" autocomplete="on">
+    <img src="assets/img/logo.png" alt="USSH" class="lg">
+    <h1>Quản trị nội dung</h1>
+    <p class="muted">Hành trình chuyển đổi số 2020–2030</p>
+    <label>Tên đăng nhập<input name="tendangnhap" autocomplete="username" required autofocus></label>
+    <label>Mật khẩu<input name="matkhau" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn pri wide" type="submit">Đăng nhập</button>
+    <a class="back" href="./">← Về trang trình chiếu</a>
+  </form>
+</main>
+
+<!-- Ứng dụng -->
+<div id="vApp" hidden>
+  <header class="top">
+    <div class="brand"><img src="assets/img/logo.png" alt="USSH"><span>Quản trị nội dung</span></div>
+    <div class="who">
+      <span id="meName"></span><span class="badge" id="meRole"></span>
+      <a class="btn ghost" href="./" target="_blank" rel="noopener">Xem trang chiếu ↗</a>
+      <button class="btn ghost" id="bPw">Đổi mật khẩu</button>
+      <button class="btn ghost" id="bOut">Đăng xuất</button>
+    </div>
+  </header>
+  <nav class="tabs" id="tabs">
+    <button data-tab="nam" class="on">Hành trình theo năm</button>
+    <button data-tab="kh">Kế hoạch 2026–2030</button>
+    <button data-tab="cs">Chỉ số</button>
+    <button data-tab="tk" class="adm">Tài khoản</button>
+    <button data-tab="nk" class="adm">Nhật ký</button>
+  </nav>
+
+  <section class="pane on" id="p-nam">
+    <div class="bar"><p class="muted">Mỗi năm là một trang chiếu. Sửa xong bấm “Lưu hành trình”.</p><div><button class="btn sec" id="addYear">+ Thêm năm</button> <button class="btn pri" data-save="namhoc">Lưu hành trình</button></div></div>
+    <div id="years"></div>
+  </section>
+
+  <section class="pane" id="p-kh">
+    <div class="bar"><p class="muted">Mỗi năm một cột. Mỗi dòng trong ô “Nội dung chính” là một gạch đầu dòng.</p><div><button class="btn sec" id="addPlan">+ Thêm năm</button> <button class="btn pri" data-save="kehoach">Lưu kế hoạch</button></div></div>
+    <div id="plans" class="pgrid"></div>
+  </section>
+
+  <section class="pane" id="p-cs">
+    <div class="bar"><p class="muted">Mỗi trang chiếu hiện tối đa 8 chỉ số, theo thứ tự tăng dần.</p><div><button class="btn sec" id="addCs">+ Thêm chỉ số</button> <button class="btn pri" data-save="chiso">Lưu chỉ số</button></div></div>
+    <div class="tw"><table class="tbl" id="csTbl"><thead><tr><th>Nhóm</th><th class="n">Thứ tự</th><th class="v">Giá trị</th><th class="u">Đơn vị</th><th>Tên chỉ số</th><th>Ghi chú nhỏ</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="pane" id="p-tk">
+    <div class="card">
+      <h2>Thêm tài khoản</h2>
+      <form id="fNew" class="row4" autocomplete="off">
+        <label>Tên đăng nhập<input name="tendangnhap" required pattern="[a-z0-9._\-]{3,40}" title="3–40 ký tự: chữ không dấu, số, dấu chấm, gạch"></label>
+        <label>Họ tên<input name="hoten"></label>
+        <label>Mật khẩu<input name="matkhau" type="password" autocomplete="new-password" required minlength="8"></label>
+        <label>Quyền<select name="vaitro"><option value="bientap">Biên tập</option><option value="quantri">Quản trị cao nhất</option></select></label>
+        <button class="btn pri" type="submit">Tạo tài khoản</button>
+      </form>
+      <p class="muted small">Biên tập: sửa nội dung, chỉ số, tải ảnh. Quản trị cao nhất: thêm quản lý tài khoản và xem nhật ký.</p>
+    </div>
+    <div class="tw"><table class="tbl" id="tkTbl"><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Quyền</th><th>Trạng thái</th><th>Đăng nhập cuối</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="pane" id="p-nk">
+    <div class="tw"><table class="tbl" id="nkTbl"><thead><tr><th>Thời điểm</th><th>Người</th><th>Việc</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</div>
+
+<!-- Hộp thoại -->
+<dialog id="dlg"><form method="dialog" id="dlgForm"><h2 id="dlgTitle"></h2><div id="dlgBody"></div><p class="err" id="dlgErr"></p><div class="acts"><button class="btn sec" value="cancel" formnovalidate>Hủy</button><button class="btn pri" id="dlgOk" value="ok">Lưu</button></div></form></dialog>
+<div id="toast" role="status"></div>
+
+<script src="js/quantri.js"></script>
+</body>
+</html>
