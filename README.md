@@ -10,18 +10,27 @@ Trang trình chiếu cho Hội nghị viên chức, người lao động của T
 Cần **Node.js 18 trở lên**. Không phải cài thêm thư viện nào.
 
 ```bash
-npm run tao-admin    # lần đầu: tạo tài khoản quản trị cao nhất (gõ tên, họ tên, mật khẩu)
-npm start            # chạy máy chủ ở http://localhost:3000
+npm run tao-admin    # lần đầu: tạo tài khoản quản trị cao nhất
+npm start            # chạy ở http://127.0.0.1:3000 (chỉ máy này truy cập)
+npm test             # 72 kiểm thử bảo mật tự động
 ```
 
-Trong VS Code có thể bấm F5 (cấu hình “Chạy máy chủ” đã có sẵn).
+Trong VS Code có thể bấm F5 (cấu hình “Chạy máy chủ” có sẵn). Muốn các máy khác trong mạng LAN xem thử: `HOST=0.0.0.0 npm start` (Windows PowerShell: `$env:HOST="0.0.0.0"; npm start`).
 
-| Biến môi trường | Ý nghĩa |
-| --- | --- |
-| `PORT` | Cổng chạy, mặc định 3000 |
-| `HOST` | Địa chỉ lắng nghe, mặc định `0.0.0.0` |
-| `COOKIE_SECURE=1` | Bật khi chạy qua HTTPS |
-| `TRUST_PROXY=1` | Bật khi đứng sau nginx, IIS (để lấy đúng IP người dùng) |
+**Đưa lên máy chủ của Trường:** làm theo [deploy/HUONG-DAN-TRIEN-KHAI.md](deploy/HUONG-DAN-TRIEN-KHAI.md) (nginx hoặc IIS, HTTPS, systemd/NSSM, sao lưu). Các biện pháp bảo mật: [BAO-MAT.md](BAO-MAT.md).
+
+| Biến môi trường | Mặc định | Ý nghĩa |
+| --- | --- | --- |
+| `PORT` / `HOST` | 3000 / 127.0.0.1 | Cổng, địa chỉ lắng nghe |
+| `TRUST_PROXY` | 0 | Bật (1) khi chạy sau nginx/IIS |
+| `COOKIE_SECURE` | 0 | Bật (1) khi chạy qua HTTPS |
+| `SESSION_HOURS` / `IDLE_MINUTES` | 8 / 60 | Phiên tối đa, tự hết khi không thao tác |
+| `ADMIN_ALLOW` | (trống) | Dải IP được mở trang quản trị, ví dụ `10.0.0.0/8,192.168.0.0/16` |
+| `VIEW_ALLOW` | (trống) | Dải IP được xem trang chiếu (trống = công khai) |
+| `UPLOAD_MAX_MB` / `UPLOAD_QUOTA_MB` | 5 / 300 | Giới hạn ảnh tải lên |
+| `DATA_DIR` | `./data` | Thư mục dữ liệu |
+
+Mẫu cấu hình: `deploy/ussh-cds.env.example`.
 
 ## Cấu hình trang chiếu
 
@@ -73,14 +82,7 @@ Người xem trang chiếu không cần đăng nhập.
 
 ## Bảo mật
 
-- Mật khẩu băm bằng scrypt, không lưu dạng gốc. Mật khẩu cần ít nhất 8 ký tự, có chữ và số.
-- Phiên đăng nhập kéo dài 8 giờ, cookie HttpOnly, SameSite=Strict. Đổi mật khẩu, khóa hoặc đổi quyền thì phiên cũ hết hiệu lực.
-- Sai mật khẩu 5 lần trong 15 phút thì tạm khóa đăng nhập 15 phút (theo tên đăng nhập và theo IP).
-- Mọi yêu cầu sửa dữ liệu phải đến từ chính trang quản trị (chống CSRF). Có header CSP, chống nhúng iframe.
-- Ảnh tải lên chỉ nhận JPG, PNG, WEBP (kiểm tra nội dung file), tối đa 5 MB.
-- Mỗi lần lưu, bản cũ được sao lưu vào `data/saoluu/` (giữ 50 bản gần nhất). Mọi thao tác ghi vào `data/nhatky.json`.
-
-Khi đưa lên mạng thật, nên chạy sau HTTPS (nginx hoặc IIS) và bật `COOKIE_SECURE=1`, `TRUST_PROXY=1`.
+Tóm tắt: mật khẩu băm scrypt, tối thiểu 10 ký tự, bắt đổi ở lần đăng nhập đầu; khóa tạm khi sai 5 lần; phiên ký HMAC, HttpOnly, SameSite=Strict, tự hết khi không thao tác, đăng xuất là vô hiệu ngay; chống CSRF 3 lớp; CSP chặt không cho mã nội tuyến; kiểm tra dữ liệu theo từng trường; ảnh tải lên kiểm tra nội dung; giới hạn tần suất; giới hạn IP cho khu quản trị; nhật ký có IP; không chạy bằng root. Chi tiết trong [BAO-MAT.md](BAO-MAT.md).
 
 ## Cấu trúc thư mục
 
@@ -88,6 +90,10 @@ Khi đưa lên mạng thật, nên chạy sau HTTPS (nginx hoặc IIS) và bật
 server.js              Máy chủ: trang tĩnh + API
 lib/auth.js            Tài khoản, mật khẩu, phiên đăng nhập
 tools/tao-admin.js     Tạo hoặc đặt lại tài khoản quản trị cao nhất
+lib/security.js        Header bảo mật, giới hạn IP, giới hạn tần suất
+lib/validate.js        Kiểm tra dữ liệu gửi lên
+tests/baomat.test.js   Kiểm thử bảo mật (npm test)
+deploy/                Cấu hình nginx, IIS, systemd, sao lưu, hướng dẫn triển khai
 data/noidung.json      Cấu hình: cài đặt chung, danh sách trang, chỉ số
 data/taikhoan.json     Tài khoản (tự tạo, KHÔNG đưa lên GitHub)
 data/.secret           Khóa ký phiên đăng nhập (tự tạo, KHÔNG đưa lên GitHub)
@@ -119,7 +125,7 @@ Mở `public/index.html` bằng Live Server (không chạy máy chủ) vẫn xem
 
 | Phương thức | Đường dẫn | Quyền |
 | --- | --- | --- |
-| GET | `/api/noidung` | Công khai |
+| GET | `/api/noidung`, `/api/suckhoe` | Công khai |
 | POST | `/api/dangnhap`, `/api/dangxuat` | Công khai |
 | GET | `/api/toi`; POST `/api/toi/matkhau` | Đã đăng nhập |
 | PUT | `/api/noidung/trang`, `/caidat`, `/chiso` | Biên tập |

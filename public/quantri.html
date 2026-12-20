@@ -89,18 +89,18 @@
       <form id="fNew" class="row4" autocomplete="off">
         <label>Tên đăng nhập<input name="tendangnhap" required pattern="[a-z0-9._\-]{3,40}" title="3–40 ký tự: chữ không dấu, số, dấu chấm, gạch"></label>
         <label>Họ tên<input name="hoten"></label>
-        <label>Mật khẩu<input name="matkhau" type="password" autocomplete="new-password" required minlength="8"></label>
+        <label>Mật khẩu<input name="matkhau" type="password" autocomplete="new-password" required minlength="10"></label>
         <label>Quyền<select name="vaitro"><option value="bientap">Biên tập</option><option value="quantri">Quản trị cao nhất</option></select></label>
         <button class="btn pri" type="submit">Tạo tài khoản</button>
       </form>
-      <p class="muted small">Biên tập: sửa trang chiếu, chỉ số, cài đặt, tải ảnh. Quản trị cao nhất: thêm quản lý tài khoản và xem nhật ký.</p>
+      <p class="muted small">Mật khẩu cấp ở đây là tạm thời: người dùng phải đổi khi đăng nhập lần đầu. Biên tập: sửa trang chiếu, chỉ số, cài đặt, tải ảnh. Quản trị cao nhất: thêm quản lý tài khoản và xem nhật ký.</p>
     </div>
     <div class="tw"><table class="tbl" id="tkTbl"><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Quyền</th><th>Trạng thái</th><th>Đăng nhập cuối</th><th></th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <!-- Nhật ký -->
   <section class="pane" id="p-nk">
-    <div class="tw"><table class="tbl" id="nkTbl"><thead><tr><th>Thời điểm</th><th>Người</th><th>Việc</th></tr></thead><tbody></tbody></table></div>
+    <div class="tw"><table class="tbl" id="nkTbl"><thead><tr><th>Thời điểm</th><th>Người</th><th>IP</th><th>Việc</th></tr></thead><tbody></tbody></table></div>
   </section>
 </div>
 

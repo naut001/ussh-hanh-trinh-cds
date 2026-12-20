@@ -1,11 +1,14 @@
 {
   "name": "ussh-hanh-trinh-cds",
-  "version": "3.0.0",
+  "version": "4.0.0",
   "private": true,
   "description": "Trang trình chiếu Hành trình chuyển đổi số USSH 2020–2030, có trang quản trị đăng nhập",
-  "engines": { "node": ">=18" },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "start": "node server.js",
-    "tao-admin": "node tools/tao-admin.js"
+    "tao-admin": "node tools/tao-admin.js",
+    "test": "node tests/baomat.test.js"
   }
 }

@@ -119,7 +119,22 @@
     showLogin();
   };
 
+  // Tài khoản mới hoặc vừa được đặt lại mật khẩu: bắt buộc đổi trước khi làm việc
+  async function forceChange() {
+    for (;;) {
+      const v = await dialog('Đặt mật khẩu mới để tiếp tục', [
+        { name: 'cu', label: 'Mật khẩu đang dùng (được cấp)', type: 'password', ac: 'current-password' },
+        { name: 'moi', label: 'Mật khẩu mới (ít nhất 10 ký tự, có chữ và số)', type: 'password', ac: 'new-password' },
+        { name: 'lai', label: 'Nhập lại mật khẩu mới', type: 'password', ac: 'new-password' }], 'Đổi mật khẩu', true);
+      if (!v) { await call('POST', 'api/dangxuat').catch(() => {}); showLogin(); return false; }
+      if (v.moi !== v.lai) { toast('Hai lần nhập mật khẩu mới không khớp', true); continue; }
+      try { const j = await call('POST', 'api/toi/matkhau', { cu: v.cu, moi: v.moi }); me = j.toi; toast('Đã đổi mật khẩu'); return true; }
+      catch (err) { toast(err.message, true); }
+    }
+  }
+
   async function startApp() {
+    if (me.phaidoimk && !(await forceChange())) return;
     $('#vLogin').hidden = true;
     $('#vApp').hidden = false;
     $('#meName').textContent = me.hoten || me.tendangnhap;
@@ -317,14 +332,14 @@
         const pos = el('div', { class: 'seg' });
         [['tren', 'Trên'], ['giua', 'Giữa'], ['duoi', 'Dưới']].forEach(([k, v]) => pos.append(el('button', { type: 'button', class: n.vitri === k ? 'on' : '', text: v, onclick: () => { n.vitri = k; touch('trang'); draw(); } })));
         box.append(el('div', { class: 'nen' },
-          el('div', { style: 'display:grid;gap:6px;align-content:start' }, ph, el('button', { type: 'button', class: 'btn sec', text: 'Tải ảnh mới', onclick: () => file.click() }), file),
+          el('div', { class: 'nenL' }, ph, el('button', { type: 'button', class: 'btn sec', text: 'Tải ảnh mới', onclick: () => file.click() }), file),
           el('div', { class: 'form' },
             el('label', {}, 'Chọn ảnh', s),
             el('label', {}, 'Phần ảnh được giữ', pos),
             field(n, 'dotoi', 'Độ tối lớp phủ (để chữ dễ đọc): kéo sang phải là tối hơn', 'range', { full: 1 }),
             field(n, 'chuyendong', 'Ảnh chuyển động chậm (zoom nhẹ)', 'check'))));
       } else {
-        box.append(el('div', { class: 'g2', style: 'margin-top:10px' },
+        box.append(el('div', { class: 'g2 mt10' },
           field(n, 'mau1', n.kieu === 'mau' ? 'Màu nền' : 'Màu sáng (góc trên phải)', 'color'),
           n.kieu === 'gradient' ? field(n, 'mau2', 'Màu tối (góc dưới)', 'color') : null));
       }
@@ -418,9 +433,10 @@
   };
 
   // ---------------------------------------------------------------- hộp thoại
-  function dialog(title, fields, okText) {
+  function dialog(title, fields, okText, forced) {
     return new Promise(resolve => {
       const d = $('#dlg');
+      d.querySelector('button[value=cancel]').textContent = forced ? 'Đăng xuất' : 'Hủy';
       $('#dlgTitle').textContent = title;
       $('#dlgOk').textContent = okText || 'Lưu';
       const body = $('#dlgBody');
@@ -439,7 +455,7 @@
   $('#bPw').onclick = async () => {
     const v = await dialog('Đổi mật khẩu của tôi', [
       { name: 'cu', label: 'Mật khẩu hiện tại', type: 'password', ac: 'current-password' },
-      { name: 'moi', label: 'Mật khẩu mới (ít nhất 8 ký tự, có chữ và số)', type: 'password', ac: 'new-password' },
+      { name: 'moi', label: 'Mật khẩu mới (ít nhất 10 ký tự, có chữ và số)', type: 'password', ac: 'new-password' },
       { name: 'lai', label: 'Nhập lại mật khẩu mới', type: 'password', ac: 'new-password' }]);
     if (!v) return;
     if (v.moi !== v.lai) { toast('Hai lần nhập mật khẩu mới không khớp', true); return; }
@@ -493,7 +509,7 @@
     tb.innerHTML = '';
     try {
       (await call('GET', 'api/nhatky')).nhatky.forEach(r => tb.append(el('tr', {},
-        el('td', { text: new Date(r.luc).toLocaleString('vi-VN') }), el('td', { text: r.nguoi }), el('td', { text: r.viec }))));
+        el('td', { text: new Date(r.luc).toLocaleString('vi-VN') }), el('td', { text: r.nguoi }), el('td', { text: r.ip || '' }), el('td', { text: r.viec }))));
     } catch (err) { toast(err.message, true); }
   }
 

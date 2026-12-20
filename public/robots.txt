@@ -1,0 +1,3 @@
+User-agent: *
+Disallow: /quantri.html
+Disallow: /api/

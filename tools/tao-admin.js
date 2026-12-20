@@ -47,15 +47,15 @@ function askHidden(q) {
   const existing = auth.findUser(name);
   const hoten = existing ? existing.hoten : await ask('Họ tên: ');
   const pw = await askHidden('Mật khẩu: ');
-  const err = auth.passwordProblem(pw);
+  const err = auth.passwordProblem(pw, name);
   if (err) { console.error(err); process.exit(1); }
   if (await askHidden('Nhập lại mật khẩu: ') !== pw) { console.error('Hai lần nhập không khớp.'); process.exit(1); }
   if (existing) {
     auth.updateUser(name, { vaitro: 'quantri', khoa: false });
-    await auth.setPassword(name, pw);
+    await auth.setPassword(name, pw, false);
     console.log('\nĐã đặt lại mật khẩu và quyền quản trị cao nhất cho "' + name + '".');
   } else {
-    await auth.createUser({ tendangnhap: name, hoten, vaitro: 'quantri', matkhau: pw });
+    await auth.createUser({ tendangnhap: name, hoten, vaitro: 'quantri', matkhau: pw, doimk: false });
     console.log('\nĐã tạo tài khoản quản trị cao nhất "' + name + '".');
   }
   console.log('Đăng nhập tại /quantri.html');

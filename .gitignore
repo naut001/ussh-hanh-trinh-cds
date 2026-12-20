@@ -9,3 +9,7 @@ data/saoluu/
 data/*.tmp
 public/uploads/*
 !public/uploads/.gitkeep
+
+# Cấu hình máy chủ
+*.env
+!deploy/*.env.example
