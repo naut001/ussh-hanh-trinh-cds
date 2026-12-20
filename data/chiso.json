@@ -1,0 +1,101 @@
+{
+  "capnhat": "2026-12-20",
+  "chiso": [
+    {
+      "nhom": "ketqua",
+      "thutu": 1,
+      "giatri": "32",
+      "donvi": "",
+      "ten": "hệ thống số đang vận hành",
+      "ghichu": "Báo cáo tiến độ T9/2025"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 2,
+      "giatri": "120+",
+      "donvi": "",
+      "ten": "hạng mục CNTT được triển khai",
+      "ghichu": "2022–2025"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 3,
+      "giatri": "70",
+      "donvi": "",
+      "ten": "website đơn vị trên hạ tầng của Trường",
+      "ghichu": ""
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 4,
+      "giatri": "45.000+",
+      "donvi": "",
+      "ten": "văn bằng tra cứu trực tuyến",
+      "ghichu": "Cử nhân, thạc sĩ, cao đẳng"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 5,
+      "giatri": "11.768",
+      "donvi": "",
+      "ten": "môn học được mở trên LMS",
+      "ghichu": "2021–2022 đến 9/2024"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 6,
+      "giatri": "40.274",
+      "donvi": "",
+      "ten": "lượt sinh viên học trên LMS",
+      "ghichu": "2021–2022 đến 9/2024"
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 7,
+      "giatri": "18",
+      "donvi": "",
+      "ten": "quy trình nghiệp vụ được số hóa",
+      "ghichu": ""
+    },
+    {
+      "nhom": "ketqua",
+      "thutu": 8,
+      "giatri": "610",
+      "donvi": "",
+      "ten": "người góp ý cho giai đoạn mới",
+      "ghichu": "429 sinh viên, 181 giảng viên"
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 1,
+      "giatri": "60",
+      "donvi": "",
+      "ten": "KPI có đơn vị chịu trách nhiệm",
+      "ghichu": ""
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 2,
+      "giatri": "25",
+      "donvi": "",
+      "ten": "quy trình có cam kết thời gian xử lý",
+      "ghichu": ""
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 3,
+      "giatri": "25",
+      "donvi": "",
+      "ten": "bộ dữ liệu dùng chung",
+      "ghichu": ""
+    },
+    {
+      "nhom": "muctieu",
+      "thutu": 4,
+      "giatri": "80",
+      "donvi": "%",
+      "ten": "báo cáo lấy trực tiếp từ hệ thống",
+      "ghichu": ""
+    }
+  ]
+}
