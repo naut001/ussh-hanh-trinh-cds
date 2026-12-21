@@ -138,9 +138,19 @@
     g.style.setProperty('--cot', Math.min(4, Math.max(1, list.length))); // CSS quyết định, điện thoại tự xếp lại
     pad.appendChild(g);
     if (t.hienphanhe) {
-      const SUBS = [['Cổng thông tin, kênh số', 12], ['Đào tạo đại học', 11], ['Sau đại học', 6], ['Công tác sinh viên', 12], ['Học trực tuyến, thư viện', 4], ['Khoa học, đối ngoại', 4], ['Hành chính, tổ chức', 8], ['Tài chính', 7], ['Bảo đảm chất lượng', 2], ['Dịch vụ nền, tích hợp', 16], ['Cơ sở dữ liệu', 30], ['Kho dữ liệu, sao lưu', 4], ['Quản trị dữ liệu, điều hành', 7], ['AI, chatbot', 9], ['Hạ tầng, an toàn thông tin', 4], ['Công nghệ thông minh', 6], ['Tiện ích', 1]];
+      // Đề án CĐS 2026–2030 (QĐ 1094 ngày 03/06/2026, mục 1.3.4): 144 hạng mục HTTT (HTTT-001..144), 4 lớp kiến trúc, 23 nhóm
+      const SUBS = [
+        ['Cổng thông tin, trải nghiệm số', 15], ['Đào tạo đại học', 8], ['Đào tạo sau đại học', 7],
+        ['Sinh viên – học viên', 10], ['Phòng, ban chức năng', 11], ['Hành chính – văn phòng', 3],
+        ['Tổ chức – cán bộ', 3], ['Kế hoạch – tài chính', 6], ['Phục vụ VC/NLĐ, người học', 13],
+        ['Điều hành, AI, hệ sinh thái số', 9], ['Nền tảng tích hợp dữ liệu', 1], ['Định danh, xác thực, phân quyền', 4],
+        ['Dịch vụ giao dịch, truyền thông', 6], ['Quản trị, vận hành dịch vụ CNTT', 4], ['CSDL đào tạo, người học', 19],
+        ['CSDL tổ chức – hành chính', 2], ['CSDL nghiên cứu, thư viện', 3], ['CSDL sức khỏe, phúc lợi', 2],
+        ['Dữ liệu dùng chung, quản trị DL', 9], ['Dữ liệu sao lưu, phục hồi', 4], ['Giám sát vận hành', 1],
+        ['An toàn, an ninh mạng', 2], ['Tính toán và lưu trữ', 2]
+      ];
       const s = el('div', 'subs a d4');
-      const lab = el('em', null, '143 hạng mục, 17 phân hệ:');
+      const lab = el('em', null, '144 hạng mục · 4 lớp · 23 nhóm:');
       lab.style.cssText = 'border:0;background:none;font-weight:800;color:var(--gold)';
       s.appendChild(lab);
       SUBS.forEach(([n, k]) => { const e = el('em', null, n); e.appendChild(el('b', null, k)); s.appendChild(e); });

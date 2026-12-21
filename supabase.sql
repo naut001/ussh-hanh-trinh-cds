@@ -427,19 +427,19 @@ insert into public.noidung (id, data) values (1, $noidung${
       "cacmoc": [
         {
           "nhan": "01/2024",
-          "noidung": "Ra mắt ứng dụng USSH-VNUHCM, có thẻ điện tử"
+          "noidung": "Ra mắt ứng dụng USSH-VNUHCM (iOS, Android), tích hợp thẻ điện tử"
         },
         {
-          "nhan": "Văn bằng",
-          "noidung": "Tra cứu văn bằng, chứng chỉ trực tuyến"
+          "nhan": "01–02/2024",
+          "noidung": "Tra cứu văn bằng, chứng chỉ trực tuyến; Không gian văn hóa Hồ Chí Minh (18/02/2024)"
         },
         {
           "nhan": "Hành chính",
-          "noidung": "Ký số trên ứng dụng, lịch công tác toàn trường, thanh toán mã QR"
+          "noidung": "Ký số trên ứng dụng, lịch công tác toàn trường, thanh toán học phí mã QR"
         },
         {
           "nhan": "Quản trị",
-          "noidung": "Dữ liệu dùng chung, quản lý Đảng viên, đánh giá viên chức, xét tốt nghiệp"
+          "noidung": "Dữ liệu dùng chung, quản lý Đảng viên, đánh giá viên chức và người lao động"
         }
       ]
     },
@@ -468,20 +468,20 @@ insert into public.noidung (id, data) values (1, $noidung${
       "bocuc": "trai",
       "cacmoc": [
         {
-          "nhan": "04/2025",
-          "noidung": "Chương trình đột phá khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số"
+          "nhan": "14/04/2025",
+          "noidung": "Chương trình đột phá khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số (NQ 57-NQ/TW)"
         },
         {
           "nhan": "Tuyển sinh",
-          "noidung": "Tuyển sinh đại học nhiều phân hệ, tuyển sinh và quản lý sau đại học"
+          "noidung": "Tuyển sinh đại học nhiều phân hệ, tuyển sinh và quản lý sau đại học, xét tốt nghiệp"
         },
         {
           "nhan": "Dữ liệu",
-          "noidung": "Số hóa văn bằng, chứng chỉ; sao lưu dữ liệu trên đám mây"
+          "noidung": "Số hóa bổ sung văn bằng, chứng chỉ; sao lưu dữ liệu đám mây; quản lý cây xanh GreenUNI"
         },
         {
           "nhan": "Con người",
-          "noidung": "Bình dân học vụ số, tập huấn AI; 610 người góp ý cho giai đoạn mới"
+          "noidung": "Bình dân học vụ số (05–10/2025), tập huấn AI; 610 người góp ý cho giai đoạn mới"
         }
       ]
     },
@@ -537,6 +537,7 @@ insert into public.noidung (id, data) values (1, $noidung${
             "Quản lý đào tạo đại học",
             "Tuyển sinh sau đại học",
             "Quản lý đào tạo sau đại học",
+            "Học tập trực tuyến LMS",
             "Tra cứu điểm, chứng chỉ",
             "Đăng ký thi tiếng Anh 6 bậc"
           ]
@@ -545,6 +546,8 @@ insert into public.noidung (id, data) values (1, $noidung${
           "ten": "Người học",
           "mau": "#2fbf71",
           "ds": [
+            "Ứng dụng USSH-VNUHCM (thẻ điện tử)",
+            "Tra cứu văn bằng trực tuyến",
             "Quản lý sinh viên",
             "Quản lý sinh viên mới",
             "Đăng ký lễ tốt nghiệp",
@@ -555,6 +558,7 @@ insert into public.noidung (id, data) values (1, $noidung${
           "ten": "Hành chính",
           "mau": "#f39c12",
           "ds": [
+            "Văn phòng điện tử e-Office & ký số",
             "Công văn đi, đến",
             "Quản lý phòng họp",
             "Lịch công tác",
@@ -686,7 +690,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       "ghichu": "",
       "nhan": "Giai đoạn 2026–2030",
       "tieude": "Đề án chuyển đổi số *2026–2030*",
-      "mota": "Phê duyệt ngày 03/06/2026. Đi từ hạ tầng và dữ liệu nền đến dịch vụ số, AI và công nghệ chuyên sâu.",
+      "mota": "Phê duyệt ngày 03/06/2026 (QĐ 1094). 42 dự án, 144 hạng mục theo 4 lớp kiến trúc: từ hạ tầng và dữ liệu nền đến dịch vụ số, AI và công nghệ chuyên sâu.",
       "cot": [
         {
           "nam": "2026",
@@ -706,7 +710,7 @@ insert into public.noidung (id, data) values (1, $noidung${
           "muc": [
             "Không gian học tập tại Thư viện",
             "Giám sát an toàn thông tin tập trung",
-            "Đào tạo sau đại học",
+            "Đào tạo sau đại học, hệ thống QAIS",
             "Hồ sơ học tập suốt đời, văn bằng số"
           ]
         },
@@ -715,9 +719,9 @@ insert into public.noidung (id, data) values (1, $noidung${
           "uutien": "Ưu tiên 3",
           "ten": "Khai thác dữ liệu",
           "muc": [
-            "Kho dữ liệu dùng chung",
-            "Chatbot tuyển sinh, trợ lý học tập",
-            "Hệ thống đảm bảo chất lượng",
+            "Kho dữ liệu dùng chung, kho CSDL lớn",
+            "Chatbot tuyển sinh, trợ lý học tập LMS",
+            "Nâng cấp QAIS kiểm định CTĐT",
             "Quản trị nội bộ, tài chính, khảo thí"
           ]
         },
@@ -851,7 +855,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "45.000+",
       "donvi": "",
       "ten": "văn bằng tra cứu trực tuyến",
-      "ghichu": "Cử nhân, thạc sĩ, cao đẳng"
+      "ghichu": "Cử nhân, thạc sĩ, tiến sĩ, cao đẳng"
     },
     {
       "nhom": "ketqua",
@@ -875,7 +879,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "18",
       "donvi": "",
       "ten": "quy trình nghiệp vụ được số hóa",
-      "ghichu": ""
+      "ghichu": "Đề án CĐS 2026–2030"
     },
     {
       "nhom": "ketqua",
@@ -883,7 +887,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "610",
       "donvi": "",
       "ten": "người góp ý cho giai đoạn mới",
-      "ghichu": "429 sinh viên, 181 giảng viên"
+      "ghichu": "429 sinh viên, 181 giảng viên/nghiên cứu viên"
     },
     {
       "nhom": "muctieu",
@@ -891,7 +895,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "60",
       "donvi": "",
       "ten": "KPI có đơn vị chịu trách nhiệm",
-      "ghichu": ""
+      "ghichu": "Chuẩn hóa trong từ điển KPI"
     },
     {
       "nhom": "muctieu",
@@ -899,15 +903,15 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "25",
       "donvi": "",
       "ten": "quy trình có cam kết thời gian xử lý",
-      "ghichu": ""
+      "ghichu": "Đo trạng thái xử lý theo SLA"
     },
     {
       "nhom": "muctieu",
       "thutu": 3,
       "giatri": "25",
       "donvi": "",
-      "ten": "bộ dữ liệu dùng chung",
-      "ghichu": ""
+      "ten": "tập dữ liệu ưu tiên dùng chung",
+      "ghichu": "Có chủ dữ liệu và quy tắc kiểm tra"
     },
     {
       "nhom": "muctieu",
@@ -915,7 +919,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "80",
       "donvi": "%",
       "ten": "báo cáo lấy trực tiếp từ hệ thống",
-      "ghichu": ""
+      "ghichu": "Hoặc từ kho dữ liệu dùng chung"
     }
   ]
 }$noidung$::jsonb)

@@ -42,7 +42,7 @@
     nam: [['nam', 'Năm', 'text'], ['nhan', 'Nhãn dưới năm', 'text'], ['tieude', 'Câu chủ đề', 'text', { full: 1 }], ['sohangmuc', 'Số nổi bật (để trống thì ẩn)', 'text'], ['nhansohangmuc', 'Chữ sau số', 'text'],
       ['bocuc', 'Bố cục', 'seg', { trai: 'Năm bên trái', phai: 'Năm bên phải', giua: 'Năm ở trên' }],
       ['cacmoc', 'Các mốc trong năm', 'rows', { max: 10, cls: 'c2', fields: [['nhan', 'Nhãn (vd 10/2020)'], ['noidung', 'Nội dung']], blank: { nhan: '', noidung: '' } }]],
-    chiso: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }], ['nhom', 'Lấy chỉ số nhóm', 'seg', { ketqua: 'Kết quả 2020–2025', muctieu: 'Mục tiêu 2030' }], ['toida', 'Số thẻ tối đa', 'number', { min: 1, max: 12 }], ['hienphanhe', 'Hiện 17 phân hệ của Đề án', 'check']],
+    chiso: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }], ['nhom', 'Lấy chỉ số nhóm', 'seg', { ketqua: 'Kết quả 2020–2025', muctieu: 'Mục tiêu 2030' }], ['toida', 'Số thẻ tối đa', 'number', { min: 1, max: 12 }], ['hienphanhe', 'Hiện 144 hạng mục (23 nhóm) của Đề án', 'check']],
     hethong: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }], ['chuthich', 'Chú thích cuối trang', 'text', { full: 1 }],
       ['nhomht', 'Nhóm hệ thống (mỗi dòng một hệ thống)', 'rows', { max: 9, fields: [['ten', 'Tên nhóm'], ['mau', 'Màu', 'color'], ['ds', 'Các hệ thống', 'lines']], blank: { ten: '', mau: '#2aa3e0', ds: [] } }]],
     kehoach: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }], ['mota', 'Mô tả', 'area', { full: 1 }],

@@ -70,9 +70,9 @@ h2{font-size:58px;font-weight:900;line-height:1.08;letter-spacing:-.01em;margin-
 .pc ul{list-style:none;margin-top:12px}
 .pc li{font-size:16.5px;line-height:1.4;padding:6px 0;border-top:1px solid rgba(255,255,255,.12);color:rgba(255,255,255,.9)}
 .pc.first{background:rgba(245,184,0,.14);border-color:rgba(245,184,0,.55)}
-.subs{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.subs em{font-style:normal;font-size:17px;padding:8px 14px;border-radius:22px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
-.subs em b{color:var(--gold);margin-left:6px}
+.subs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.subs em{font-style:normal;font-size:15px;padding:6px 12px;border-radius:20px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.subs em b{color:var(--gold);margin-left:5px}
 /* cover/end */
 .logo{height:56px}
 .y70{width:190px;margin-top:30px}

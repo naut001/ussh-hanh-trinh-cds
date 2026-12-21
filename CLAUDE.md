@@ -11,11 +11,10 @@
 ## Quy tắc nội dung (bắt buộc)
 - **Không** đưa số tiền, vốn, dự toán lên trang trình chiếu.
 - **Không** hiện %, không gắn nhãn đánh giá tốt/chưa tốt cho hạng mục. Chỉ dùng lời tích cực, ví dụ "đang hoàn thiện", "tiếp tục cải thiện trong kế hoạch mới".
-- Số liệu còn phải kiểm tra lại:
-  - Bảng T9/2025 ghi **32 hệ thống**, ghi chú cũ ghi 34.
-  - "ATTT cấp độ 3" là số tự báo cáo.
-  - "18 quy trình số hóa" chưa xác minh.
-  - "45.300+" là số cộng dồn.
+- Số liệu đã xác minh và còn cần kiểm tra thêm (đối chiếu 21/12/2026 với QĐ 1094 ngày 03/06/2026 & dự toán 2022–2025):
+  - **Đã xác minh:** "18 quy trình nghiệp vụ cốt lõi" (Đề án 2026–2030, tr. 37); "45.000+ văn bằng" (dự toán 2024: >45.885 bằng gồm cử nhân, thạc sĩ, tiến sĩ, cao đẳng; 2025 số hóa thêm 11.250 bằng); "610 người góp ý" (429 SV, 181 GV/NCV, tr. 18); "70 website" (dự toán 2024); "120+ hạng mục" (126 mục riêng biệt 2022–2025); "144 hạng mục HTTT, 4 lớp kiến trúc, 23 nhóm, 42 dự án" (QĐ 1094, mục 1.3.4 & 4.2).
+  - **"ATTT cấp độ 3"**: Đề án tr. 38 ghi đã xây dựng và trình hồ sơ phê duyệt lên ĐHQG-HCM trong năm 2025 (chưa ghi đã phê duyệt; không đưa lên slide).
+  - **Còn cần kiểm tra nội bộ:** Bảng T9/2025 ghi **32 hệ thống** (ghi chú cũ 34); 2 số liệu LMS (`11.768` môn, `40.274` lượt SV đến 9/2024); mốc tháng `09/2021` và `11/2021`.
 - Trang **Trước và sau** và **Tiếng nói người dùng** đang tắt, vì nội dung là mẫu. Phải có thông tin thật, được các đơn vị xác nhận, rồi mới bật.
 - Tài liệu nội bộ của Trường không đưa lên trang công khai nếu người dùng chưa đồng ý. Repo phải giữ **Private**.
 
@@ -78,7 +77,7 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 **Có thể làm tiếp:**
 - Thêm ảnh thật của Trường.
 - Kiểm tra lại các số liệu nêu ở trên.
-- Thêm trang tra cứu theo phân hệ cho kế hoạch 2026–2030: 143 hạng mục HTTT trong 17 phân hệ, 42 dự án.
+- Thêm trang tra cứu theo phân hệ cho kế hoạch 2026–2030: 144 hạng mục HTTT trong 4 lớp kiến trúc (23 nhóm), 42 dự án.
 
 ## Vận hành (để hướng dẫn người dùng khi cần)
 - **Cài Supabase mới:** sửa email ở dòng `insert into public.quantri` trong `supabase.sql` → SQL Editor, New query, dán cả file, Run → Authentication: tắt "Allow new users to sign up" → Users, Add user (đúng email đó, tích Auto Confirm) → Project Settings, API Keys: lấy Project URL (không kèm `/rest/v1`) và Publishable key, đưa vào GitHub Secrets `SUPABASE_URL`, `SUPABASE_KEY` và file `.env` trên máy.

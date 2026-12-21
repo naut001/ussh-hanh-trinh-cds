@@ -9,7 +9,7 @@ Trang chiếu đi theo dòng thời gian 2020–2030, gồm:
 - **Bìa** và **từng năm**: các mốc nổi bật của mỗi năm.
 - **Chỉ số**: kết quả đạt được và mục tiêu 2030.
 - **Hệ thống**: các hệ thống số đang vận hành, chia theo nhóm.
-- **Kế hoạch**: lộ trình 2026–2030 theo 17 phân hệ của Đề án.
+- **Kế hoạch**: lộ trình 2026–2030 theo 4 lớp kiến trúc và 23 nhóm hệ thống của Đề án.
 - **Trước và sau**, **Tiếng nói người dùng**: công việc thay đổi ra sao khi số hóa.
 - **Cảm ơn** và **Kết thúc**, kèm mã QR mở trang trên điện thoại.
 
