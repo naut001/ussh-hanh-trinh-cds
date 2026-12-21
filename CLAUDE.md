@@ -5,7 +5,7 @@
 ## Người dùng và mục đích
 - **Người dùng:** Nguyễn Minh Tuấn (GitHub `naut001`), Tổ CNTT&DL, Trung tâm Tin học, Trường ĐH KHXH&NV (USSH), ĐHQG-HCM.
 - **Mục đích:** trang trình chiếu **"Hành trình chuyển đổi số 2020–2030"**. Ban Giám hiệu chiếu trang này tại **Hội nghị viên chức, người lao động** cuối năm 2026.
-- **Yêu cầu:** cần trang quản trị để nhập chỉ số và sửa nội dung. Chỉ có **một tài khoản quản trị**, dùng chung mọi máy; người dùng giữ quyền cao nhất.
+- **Yêu cầu:** cần trang quản trị để nhập chỉ số và sửa nội dung. Có **hai tài khoản quản trị** (cùng quyền): `minhtuan@hcmussh.edu.vn` (người dùng) và `usshcds@hcmussh.edu.vn` (dùng chung, cấp cho người được nhờ sửa; thêm 21/12/2026). Đăng nhập gõ tên ngắn được (`usshcds`), tự thêm `@hcmussh.edu.vn`. Không ghi mật khẩu vào bất kỳ file nào.
 - **Phong cách làm việc:** người dùng thích repo **gọn**, ít file. Đừng thêm file `.md` mới. **`README.md` chỉ để giới thiệu dự án, không viết hướng dẫn** (người dùng yêu cầu 21/12/2026). Hướng dẫn thao tác thì nói trực tiếp với người dùng; ghi chú vận hành cho Claude ghi vào file này (mục Vận hành).
 
 ## Quy tắc nội dung (bắt buộc)
@@ -28,7 +28,7 @@
   - Người xem chỉ đọc được cột `id, data, capnhat` của `noidung` (không thấy `nguoisua`).
   - `public/js/supabase.js`: gọi thẳng REST (`auth/v1`, `rest/v1`, `storage/v1`), không dùng supabase-js. Nó ánh xạ các lời gọi `api/...` sang Supabase, nên `quantri.js` chỉ có một hàm `call()`.
   - Trang chiếu không có dữ liệu dự phòng: Supabase lỗi thì hiện màn "Chưa tải được nội dung" và nút Tải lại.
-  - Trang quản trị: một tài khoản, không còn thẻ Tài khoản, không còn quyền Biên tập, không bắt đổi mật khẩu lần đầu.
+  - Trang quản trị: không có thẻ Tài khoản, không có quyền Biên tập. Danh sách người được sửa = bảng `quantri` trong `supabase.sql`; tài khoản tạo ở Supabase → Authentication → Users.
 - **`supabase.sql`:** cài đặt toàn bộ Supabase, chạy lại được nhiều lần.
   - Các bảng: `quantri` (email được quyền), `noidung` (đúng 1 dòng), `noidung_lichsu` (50 bản), `nhatky`.
   - Hàm `la_quantri()`, `luu_phan(phan, giatri)`, `ghi_nhatky(viec)`.
@@ -49,7 +49,7 @@
 ```bash
 npm start          # http://127.0.0.1:3000 + Supabase GIẢ LẬP ở 127.0.0.1:54321 (in email + mật khẩu thử); tự thay cauhinh.js khi phục vụ, KHÔNG cần sửa file
 npm run xem-that   # http://127.0.0.1:3000 dùng Supabase thật, đọc SUPABASE_URL/SUPABASE_KEY từ .env
-npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (14 kiểm thử)
+npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (15 kiểm thử)
 psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền của supabase.sql trên PostgreSQL thật
 ```
 - **Người viết commit:** `Nguyen Minh Tuan <minhtuan@hcmussh.edu.vn>`. Thông điệp commit viết bằng tiếng Việt.

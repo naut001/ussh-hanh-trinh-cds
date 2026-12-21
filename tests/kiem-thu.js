@@ -95,6 +95,11 @@ function napSB(cauhinh) {
     assert.strictEqual((await SB.docNoiDung()).chiso[0].giatri, 'KT-123');
     assert.ok((await SB.call('GET', 'api/nhatky')).nhatky.length > 0);
   });
+  await thu('đăng nhập bằng tên ngắn (không gõ @hcmussh.edu.vn)', async () => {
+    await SB.call('POST', 'api/dangxuat');
+    const j = await SB.call('POST', 'api/dangnhap', { tendangnhap: 'MinhTuan', matkhau });
+    assert.strictEqual(j.toi.tendangnhap, 'minhtuan@hcmussh.edu.vn');
+  });
   await thu('không còn quản lý nhiều tài khoản', async () => {
     await assert.rejects(SB.call('GET', 'api/taikhoan'), /Không hỗ trợ/);
   });

@@ -18,6 +18,7 @@
   const BUCKET = 'anh';
   const ANH_PUBLIC = URL0 + '/storage/v1/object/public/' + BUCKET + '/';
   const SS = 'cds_sb_phien';
+  const MIEN_MACDINH = 'hcmussh.edu.vn'; // tên đăng nhập không có @ thì hiểu là @hcmussh.edu.vn
   const RANH_TOIDA = 60 * 60 * 1000;     // không thao tác 60 phút: tự đăng xuất
   const PHIEN_TOIDA = 8 * 60 * 60 * 1000; // đăng nhập tối đa 8 giờ, dù vẫn thao tác
 
@@ -130,7 +131,9 @@
   async function call(method, url, body, raw) {
     const r = method + ' ' + url;
     if (r === 'POST api/dangnhap') {
-      await dangNhap(String(body.tendangnhap || '').trim().toLowerCase(), String(body.matkhau || ''));
+      let email = String(body.tendangnhap || '').trim().toLowerCase();
+      if (email && !email.includes('@')) email += '@' + MIEN_MACDINH; // gõ tên ngắn, ví dụ "usshcds"
+      await dangNhap(email, String(body.matkhau || ''));
       return { toi: await toi() };
     }
     if (r === 'POST api/dangxuat') { await dangXuat(); return {}; }

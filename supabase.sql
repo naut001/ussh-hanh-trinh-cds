@@ -10,9 +10,14 @@
 -- =====================================================================
 
 -- ------------------------------------------------------------ 0. EMAIL QUẢN TRỊ
--- Sửa email bên dưới cho trùng với tài khoản bạn tạo ở Authentication → Users.
+-- Mỗi email ở đây phải trùng một tài khoản tạo ở Authentication → Users.
+-- Tài khoản @hcmussh.edu.vn đăng nhập được bằng tên ngắn (ví dụ gõ "usshcds" thay cho usshcds@hcmussh.edu.vn).
+-- Thu hồi quyền:  delete from public.quantri where email = '...';  (rồi xóa user trong Authentication → Users)
 create table if not exists public.quantri (email text primary key check (email = lower(email)));
-insert into public.quantri (email) values ('minhtuan@hcmussh.edu.vn') on conflict do nothing;
+insert into public.quantri (email) values
+  ('minhtuan@hcmussh.edu.vn'),   -- quản trị chính
+  ('usshcds@hcmussh.edu.vn')     -- tài khoản dùng chung, cấp cho người được nhờ chỉnh sửa
+on conflict do nothing;
 
 -- ------------------------------------------------------------ 1. BẢNG
 create table if not exists public.noidung (
