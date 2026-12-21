@@ -6,7 +6,7 @@
 - **Người dùng:** Nguyễn Minh Tuấn (GitHub `naut001`), Tổ CNTT&DL, Trung tâm Tin học, Trường ĐH KHXH&NV (USSH), ĐHQG-HCM.
 - **Mục đích:** trang trình chiếu **"Hành trình chuyển đổi số 2020–2030"**. Ban Giám hiệu chiếu trang này tại **Hội nghị viên chức, người lao động** cuối năm 2026.
 - **Yêu cầu:** cần trang quản trị để nhập chỉ số và sửa nội dung. Chỉ có **một tài khoản quản trị**, dùng chung mọi máy; người dùng giữ quyền cao nhất.
-- **Phong cách làm việc:** người dùng thích repo **gọn**, ít file. Đừng thêm file `.md` mới; hướng dẫn cho người dùng ghi vào `README.md`, ghi chú cho Claude ghi vào file này.
+- **Phong cách làm việc:** người dùng thích repo **gọn**, ít file. Đừng thêm file `.md` mới. **`README.md` chỉ để giới thiệu dự án, không viết hướng dẫn** (người dùng yêu cầu 21/12/2026). Hướng dẫn thao tác thì nói trực tiếp với người dùng; ghi chú vận hành cho Claude ghi vào file này (mục Vận hành).
 
 ## Quy tắc nội dung (bắt buộc)
 - **Không** đưa số tiền, vốn, dự toán lên trang trình chiếu.
@@ -58,22 +58,31 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 - Có 15 trang chiếu cấu hình được: nền, bố cục, bật/tắt từng trang; QR, tự chạy, ghi chú người nói, cửa sổ người trình bày.
 - Trang quản trị có xem trước trực tiếp.
 - Chỉ dùng Supabase; đã bỏ máy chủ Node (v6.0.0).
-- Hướng dẫn gộp hết vào `README.md` (gồm cả triển khai nginx/IIS và tên miền).
+- `README.md` chỉ giới thiệu; ghi chú vận hành nằm ở mục Vận hành bên dưới.
+- **Supabase đã cấu hình xong:** dự án `gvcniaiolwuoeqmwqmsh`, đã chạy `supabase.sql`, tắt tự đăng ký, có tài khoản quản trị; URL và Publishable key đã điền trong `cauhinh.js`. Đã kiểm tra bằng curl: anon đọc được `noidung`, bị chặn ở `quantri`, `noidung_lichsu`, `nhatky`, `luu_phan`; signup bị tắt.
 
 **Đang chờ người dùng:**
-1. **Cấu hình Supabase.** Người dùng đã tạo dự án nhưng chưa cấu hình. Làm theo `README.md` mục 2, rồi gửi **Project URL** và **Publishable key**. Có hai giá trị này thì điền vào `public/js/cauhinh.js`, commit và push.
+1. **Thử đăng nhập trang quản trị** với Supabase thật (`npm run xem-that`): Claude không có mật khẩu nên chưa thử được.
    - Đừng bao giờ yêu cầu hay nhận mật khẩu, secret key hoặc service_role.
-   - Email quản trị mặc định trong `supabase.sql` là `minhtuan@hcmussh.edu.vn`.
 2. **Bật GitHub Pages:** Settings → Pages → Source: GitHub Actions.
    - Repo riêng tư cần gói GitHub trả phí; gói miễn phí thì phải chuyển repo sang công khai.
    - Đã cảnh báo người dùng: nội dung là tài liệu nội bộ, nên xin ý kiến trước khi công khai.
-3. **Tên miền:** chưa có. Người dùng muốn đặt trang ở **cả GitHub Pages và máy chủ Trường**. Khi có tên miền thì điền vào `deploy/` và hướng dẫn trỏ DNS (README mục 3).
+3. **Tên miền:** chưa có. Người dùng muốn đặt trang ở **cả GitHub Pages và máy chủ Trường**. Khi có tên miền thì điền vào `deploy/` và hướng dẫn trỏ DNS (mục Vận hành).
 4. Tag `v4.0.0` chưa đẩy được, vì proxy của phiên trước chặn đẩy tag.
 
 **Có thể làm tiếp:**
 - Thêm ảnh thật của Trường.
 - Kiểm tra lại các số liệu nêu ở trên.
 - Thêm trang tra cứu theo phân hệ cho kế hoạch 2026–2030: 143 hạng mục HTTT trong 17 phân hệ, 42 dự án.
+
+## Vận hành (để hướng dẫn người dùng khi cần)
+- **Cài Supabase mới:** sửa email ở dòng `insert into public.quantri` trong `supabase.sql` → SQL Editor, New query, dán cả file, Run → Authentication: tắt "Allow new users to sign up" → Users, Add user (đúng email đó, tích Auto Confirm) → Project Settings, API Keys: lấy Project URL (không kèm `/rest/v1`) và Publishable key điền vào `cauhinh.js`.
+- **Quên mật khẩu:** Supabase → Authentication → Users → đặt lại.
+- **Khôi phục bản cũ:** `select id, luc, nguoisua from noidung_lichsu order by id desc;` rồi `update noidung set data = (select data from noidung_lichsu where id = <số>) where id = 1;`
+- **Gói miễn phí tự tạm dừng** sau khoảng 1 tuần không có truy cập: nhắc người dùng mở trang vài ngày trước hội nghị.
+- **GitHub Pages:** Settings → Pages → Source: GitHub Actions. Tên miền riêng: bản ghi CNAME trỏ `naut001.github.io`, rồi Settings → Pages → Custom domain, tích Enforce HTTPS.
+- **Máy chủ Trường:** chép `public/` lên (nginx: `rsync -a --delete public/ /var/www/ussh-cds/`; IIS: thư mục site + `deploy/web.config`). Trong `deploy/` thay `TEN-MIEN`, `XXXX.supabase.co`, đường dẫn chứng chỉ. Tên miền: bản ghi A trỏ IP máy chủ. Sửa nội dung không cần chép lại, sửa code thì chép lại.
+- **Cả hai nơi** cần hai tên miền khác nhau; một tên miền chỉ trỏ được một nơi.
 
 ## Tài liệu liên quan (riêng tư, trên claude.ai)
 - Doc "Chuyển đổi số USSH: đã làm 2020–2025 và kế hoạch 2026–2030": https://claude.ai/artifact/LhNLbkqZwaJXPfF5WAEDJk
