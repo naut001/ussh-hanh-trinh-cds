@@ -54,7 +54,8 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 
 ## Trạng thái (21/12/2026)
 **Đã xong:**
-- Repo riêng tư https://github.com/naut001/ussh-hanh-trinh-cds, nhánh `main`.
+- Repo https://github.com/naut001/ussh-hanh-trinh-cds, nhánh `main`. **Người dùng đã chuyển repo sang công khai (21/12/2026)** để dùng Pages miễn phí.
+- **Đang chạy trên GitHub Pages:** https://naut001.github.io/ussh-hanh-trinh-cds/ (quản trị: `/quantri.html`), đọc dữ liệu từ Supabase thật.
 - Có 15 trang chiếu cấu hình được: nền, bố cục, bật/tắt từng trang; QR, tự chạy, ghi chú người nói, cửa sổ người trình bày.
 - Trang quản trị có xem trước trực tiếp.
 - Chỉ dùng Supabase; đã bỏ máy chủ Node (v6.0.0).
@@ -64,11 +65,8 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 **Đang chờ người dùng:**
 1. **Thử đăng nhập trang quản trị** với Supabase thật (`npm run xem-that`): Claude không có mật khẩu nên chưa thử được.
    - Đừng bao giờ yêu cầu hay nhận mật khẩu, secret key hoặc service_role.
-2. **Bật GitHub Pages:** Settings → Pages → Source: GitHub Actions.
-   - Repo riêng tư cần gói GitHub trả phí; gói miễn phí thì phải chuyển repo sang công khai.
-   - Đã cảnh báo người dùng: nội dung là tài liệu nội bộ, nên xin ý kiến trước khi công khai.
-3. **Tên miền:** chưa có. Người dùng muốn đặt trang ở **cả GitHub Pages và máy chủ Trường**. Khi có tên miền thì điền vào `deploy/` và hướng dẫn trỏ DNS (mục Vận hành).
-4. Tag `v4.0.0` chưa đẩy được, vì proxy của phiên trước chặn đẩy tag.
+2. **Tên miền:** chưa có. Người dùng muốn đặt trang ở **cả GitHub Pages và máy chủ Trường**. Khi có tên miền thì điền vào `deploy/` và hướng dẫn trỏ DNS (mục Vận hành).
+3. Tag `v4.0.0` chưa đẩy được, vì proxy của phiên trước chặn đẩy tag.
 
 **Có thể làm tiếp:**
 - Thêm ảnh thật của Trường.
