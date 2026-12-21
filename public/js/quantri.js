@@ -1,6 +1,9 @@
-/* Trang quản trị: đăng nhập, sửa trang chiếu theo cấu hình, chỉ số, cài đặt chung, tài khoản. */
+/* Trang quản trị: đăng nhập, sửa trang chiếu theo cấu hình, chỉ số, cài đặt chung, nhật ký. */
 (function () {
   'use strict';
+
+  // Chống clickjacking: không cho trang khác nhúng trang quản trị vào khung (GitHub Pages không đặt được frame-ancestors)
+  if (window.top !== window.self) { document.documentElement.replaceChildren(); return; }
 
   const $ = s => document.querySelector(s);
   const el = (tag, attrs, ...kids) => {
@@ -412,10 +415,9 @@
   };
 
   // ---------------------------------------------------------------- hộp thoại
-  function dialog(title, fields, okText, forced) {
+  function dialog(title, fields, okText) {
     return new Promise(resolve => {
       const d = $('#dlg');
-      d.querySelector('button[value=cancel]').textContent = forced ? 'Đăng xuất' : 'Hủy';
       $('#dlgTitle').textContent = title;
       $('#dlgOk').textContent = okText || 'Lưu';
       const body = $('#dlgBody');

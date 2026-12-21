@@ -18,17 +18,14 @@ jobs:
           node-version: 22
       - name: Kiểm tra cú pháp JS
         run: for f in public/js/*.js public/vendor/*.js tools/*.js tests/*.js; do node --check "$f"; done
-      - name: Kiểm tra dữ liệu mẫu là JSON hợp lệ
-        run: node -e "JSON.parse(require('fs').readFileSync('data/noidung.json','utf8'))"
-      - name: Không để lộ khóa bí mật Supabase
+      - name: Kiểm tra dữ liệu ban đầu trong supabase.sql là JSON hợp lệ
+        run: node -e "JSON.parse(/\$noidung\$([\s\S]*?)\$noidung\$/.exec(require('fs').readFileSync('supabase.sql','utf8'))[1])"
+      - name: Không để khóa nào trong mã nguồn
         run: |
-          # Chỉ bắt khóa thật (sb_secret_ dài, hoặc JWT có role service_role), không bắt chữ trong ghi chú
-          if grep -rEnq "sb_secret_[A-Za-z0-9_-]{16,}" public/; then echo "::error::Có Secret key Supabase trong public/"; exit 1; fi
-          node -e "
-            const s = require('fs').readFileSync('public/js/cauhinh.js', 'utf8');
-            for (const t of s.match(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g) || []) {
-              const p = JSON.parse(Buffer.from(t.split('.')[1], 'base64url').toString());
-              if (p.role === 'service_role') { console.log('::error::cauhinh.js chứa khóa service_role'); process.exit(1); }
-            }"
+          # Khóa chỉ nằm trong GitHub Secrets; cauhinh.js trong repo phải để trống
+          if grep -rEn "sb_(secret|publishable)_[A-Za-z0-9_-]{16,}|eyJ[A-Za-z0-9_-]{10,}\.eyJ" --exclude-dir=.git .; then
+            echo "::error::Có khóa Supabase trong mã nguồn. Hãy xóa và dùng GitHub Secrets."; exit 1
+          fi
+          grep -qE "supabaseKey: ''" public/js/cauhinh.js || { echo "::error::public/js/cauhinh.js phải để trống supabaseKey"; exit 1; }
       - name: Thử đăng nhập, đọc, lưu qua Supabase giả lập
         run: node tests/kiem-thu.js

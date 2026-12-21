@@ -18,12 +18,19 @@
   const BUCKET = 'anh';
   const ANH_PUBLIC = URL0 + '/storage/v1/object/public/' + BUCKET + '/';
   const SS = 'cds_sb_phien';
+  const RANH_TOIDA = 60 * 60 * 1000;     // không thao tác 60 phút: tự đăng xuất
+  const PHIEN_TOIDA = 8 * 60 * 60 * 1000; // đăng nhập tối đa 8 giờ, dù vẫn thao tác
 
   function loi(msg, status) { const e = new Error(msg); e.status = status || 0; return e; }
   function readSession() { try { return JSON.parse(sessionStorage.getItem(SS) || 'null'); } catch (_) { return null; } }
   function saveSession(s) {
     if (!s) { try { sessionStorage.removeItem(SS); } catch (_) { /* bỏ qua */ } return null; }
-    const v = { at: s.access_token, rt: s.refresh_token, het: Date.now() + (Number(s.expires_in) || 3600) * 1000, email: (s.user && s.user.email) || '' };
+    const cu = readSession();
+    const v = {
+      at: s.access_token, rt: s.refresh_token, het: Date.now() + (Number(s.expires_in) || 3600) * 1000,
+      email: (s.user && s.user.email) || (cu && cu.email) || '',
+      batdau: (cu && cu.batdau) || Date.now(), cuoi: Date.now()
+    };
     try { sessionStorage.setItem(SS, JSON.stringify(v)); } catch (_) { /* bỏ qua */ }
     return v;
   }
@@ -67,7 +74,14 @@
   async function token() {
     let s = readSession();
     if (!s) throw loi('Chưa đăng nhập', 401);
-    if (Date.now() > s.het - 60000) {
+    const now = Date.now();
+    if (now - (s.cuoi || 0) > RANH_TOIDA || now - (s.batdau || 0) > PHIEN_TOIDA) {
+      await dangXuat();
+      throw loi('Phiên đăng nhập đã hết, vui lòng đăng nhập lại', 401);
+    }
+    s.cuoi = now;
+    try { sessionStorage.setItem(SS, JSON.stringify(s)); } catch (_) { /* bỏ qua */ }
+    if (now > s.het - 60000) {
       try { s = saveSession(await req('POST', '/auth/v1/token?grant_type=refresh_token', { body: { refresh_token: s.rt } })); }
       catch (_) { saveSession(null); throw loi('Phiên đăng nhập đã hết, vui lòng đăng nhập lại', 401); }
     }
@@ -78,7 +92,7 @@
     const u = await req('GET', '/auth/v1/user', { token: at });
     const ok = await req('POST', '/rest/v1/rpc/la_quantri', { token: at, body: {} });
     if (ok !== true) { await dangXuat(); throw loi('Tài khoản này không có quyền quản trị', 403); }
-    return { tendangnhap: u.email, hoten: (u.user_metadata && u.user_metadata.hoten) || u.email, vaitro: 'quantri', supabase: true };
+    return { tendangnhap: u.email, hoten: (u.user_metadata && u.user_metadata.hoten) || u.email };
   }
   async function dangXuat() {
     const s = readSession();
@@ -142,7 +156,7 @@
     if (r === 'POST api/anh') return { anh: await taiAnh(at, raw) };
     if (r === 'GET api/nhatky') {
       const rows = await req('GET', '/rest/v1/nhatky?select=luc,nguoi,viec&order=id.desc&limit=300', { token: at });
-      return { nhatky: (rows || []).map(x => ({ luc: x.luc, nguoi: x.nguoi, ip: '', viec: x.viec })) };
+      return { nhatky: (rows || []).map(x => ({ luc: x.luc, nguoi: x.nguoi, viec: x.viec })) };
     }
     throw loi('Không hỗ trợ: ' + r, 400);
   }

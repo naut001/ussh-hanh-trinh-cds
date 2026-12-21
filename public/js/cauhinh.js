@@ -1,10 +1,9 @@
-// Địa chỉ Supabase: nơi DUY NHẤT chứa nội dung, ảnh và tài khoản quản trị.
-// Trang chiếu và trang quản trị đọc, ghi thẳng vào đây; máy chủ web chỉ phục vụ file tĩnh.
-//
-// supabaseKey là khóa CÔNG KHAI (Publishable key, dạng sb_publishable_..., hoặc "anon" key cũ).
-// Khóa này được phép nằm trong mã nguồn web; quyền ghi do chính sách bảo mật trong cơ sở dữ liệu quyết định.
-// TUYỆT ĐỐI KHÔNG điền Secret key / service_role key vào đây.
+// Địa chỉ Supabase và Publishable key. Trong repo để TRỐNG, không lưu khóa trong mã nguồn.
+//   • GitHub Pages: workflow pages.yml tự điền từ GitHub Secrets SUPABASE_URL, SUPABASE_KEY.
+//   • Máy chủ Trường: điền vào bản chép trên máy chủ (không sửa file này trong repo).
+//   • Xem thử trên máy: npm start / npm run xem-that tự tạo file này khi phục vụ.
+// Chỉ dùng Publishable key (sb_publishable_...). TUYỆT ĐỐI KHÔNG dùng Secret key / service_role.
 window.CDS_CAUHINH = {
-  supabaseUrl: 'https://gvcniaiolwuoeqmwqmsh.supabase.co',
-  supabaseKey: 'sb_publishable_JYZXaf_Fzw9wrUh2EQuncQ_oKGGRpfN'
+  supabaseUrl: '',
+  supabaseKey: ''
 };

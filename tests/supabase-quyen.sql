@@ -17,6 +17,8 @@ grant select, insert, delete on storage.objects to anon, authenticated;
 \set ON_ERROR_STOP 0
 \echo == 1. anon đọc được nội dung
 set role anon; select jsonb_array_length(data->'trang') as so_trang from public.noidung; reset role;
+\echo == 1b. anon KHÔNG đọc được email người sửa (phải ERROR permission denied)
+set role anon; select nguoisua from public.noidung; reset role;
 \echo == 2. anon không sửa thẳng được bảng
 set role anon; update public.noidung set data='{}' where id=1; reset role;
 \echo == 3. anon không gọi được luu_phan

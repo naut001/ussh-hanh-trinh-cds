@@ -21,9 +21,11 @@
 
 ## Kiến trúc
 - **Trang tĩnh:** `public/index.html` (trình chiếu) và `public/quantri.html` (quản trị). Viết bằng JS thuần, không có bước build, không dùng thư viện ngoài (trừ `vendor/qrcode.js`).
-- **Nội dung:** nằm trong một JSON `{phienban:3, capnhat, caidat, trang[], chiso[]}`, lưu ở bảng `noidung` trên Supabase. `data/noidung.json` chỉ là bản mẫu cho Supabase giả lập.
+- **Nội dung:** nằm trong một JSON `{phienban:3, capnhat, caidat, trang[], chiso[]}`, lưu ở bảng `noidung` trên Supabase. Bản ban đầu nằm trong khối `$noidung$...$noidung$` của `supabase.sql` (nguồn duy nhất; `tools/xem-thu.js` cũng đọc khối này).
 - **Chỉ dùng Supabase (từ v6.0.0, 21/12/2026):** người dùng đã quyết định **bỏ hẳn máy chủ Node** (`server.js`, `lib/`, `tools/tao-admin.js`, `tests/baomat.test.js`, systemd/proxy/sao lưu). Đừng thêm lại máy chủ hay API riêng. Máy chủ web chỉ phục vụ file tĩnh trong `public/` và gắn tên miền.
-  - `public/js/cauhinh.js`: `supabaseUrl` + `supabaseKey` (Publishable key). Để trống thì trang chiếu và trang quản trị báo "Chưa cấu hình Supabase".
+  - `public/js/cauhinh.js`: `supabaseUrl` + `supabaseKey`, để trống trong repo; được điền lúc triển khai. Trống thì trang báo "Chưa cấu hình Supabase".
+  - Phiên quản trị: không thao tác 60 phút hoặc quá 8 giờ thì tự đăng xuất (`supabase.js`). `quantri.js` tự ẩn nếu bị nhúng trong khung của trang khác.
+  - Người xem chỉ đọc được cột `id, data, capnhat` của `noidung` (không thấy `nguoisua`).
   - `public/js/supabase.js`: gọi thẳng REST (`auth/v1`, `rest/v1`, `storage/v1`), không dùng supabase-js. Nó ánh xạ các lời gọi `api/...` sang Supabase, nên `quantri.js` chỉ có một hàm `call()`.
   - Trang chiếu không có dữ liệu dự phòng: Supabase lỗi thì hiện màn "Chưa tải được nội dung" và nút Tải lại.
   - Trang quản trị: một tài khoản, không còn thẻ Tài khoản, không còn quyền Biên tập, không bắt đổi mật khẩu lần đầu.
@@ -46,7 +48,7 @@
 ## Lệnh
 ```bash
 npm start          # http://127.0.0.1:3000 + Supabase GIẢ LẬP ở 127.0.0.1:54321 (in email + mật khẩu thử); tự thay cauhinh.js khi phục vụ, KHÔNG cần sửa file
-npm run xem-that   # http://127.0.0.1:3000 dùng Supabase thật theo cauhinh.js
+npm run xem-that   # http://127.0.0.1:3000 dùng Supabase thật, đọc SUPABASE_URL/SUPABASE_KEY từ .env
 npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (12 kiểm thử)
 psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền của supabase.sql trên PostgreSQL thật
 ```
@@ -60,7 +62,8 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 - Trang quản trị có xem trước trực tiếp.
 - Chỉ dùng Supabase; đã bỏ máy chủ Node (v6.0.0).
 - `README.md` chỉ giới thiệu; ghi chú vận hành nằm ở mục Vận hành bên dưới.
-- **Supabase đã cấu hình xong:** dự án `gvcniaiolwuoeqmwqmsh`, đã chạy `supabase.sql`, tắt tự đăng ký, có tài khoản quản trị; URL và Publishable key đã điền trong `cauhinh.js`. Đã kiểm tra bằng curl: anon đọc được `noidung`, bị chặn ở `quantri`, `noidung_lichsu`, `nhatky`, `luu_phan`; signup bị tắt.
+- **Supabase đã cấu hình xong:** đã chạy `supabase.sql`, tắt tự đăng ký, có tài khoản quản trị.
+- **Không để khóa trong repo (từ 21/12/2026, người dùng yêu cầu):** `public/js/cauhinh.js` trong repo để TRỐNG. Pages lấy URL + Publishable key từ GitHub Secrets `SUPABASE_URL`, `SUPABASE_KEY`; trên máy lấy từ `.env` (gitignore). `kiem-thu.yml` chặn mọi chuỗi giống khóa trong repo. Đừng ghi URL dự án hay khóa vào bất kỳ file nào được commit. Đã kiểm tra bằng curl: anon đọc được `noidung`, bị chặn ở `quantri`, `noidung_lichsu`, `nhatky`, `luu_phan`; signup bị tắt.
 
 **Đang chờ người dùng:**
 1. **Thử đăng nhập trang quản trị** với Supabase thật (`npm run xem-that`): Claude không có mật khẩu nên chưa thử được.
@@ -74,12 +77,14 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 - Thêm trang tra cứu theo phân hệ cho kế hoạch 2026–2030: 143 hạng mục HTTT trong 17 phân hệ, 42 dự án.
 
 ## Vận hành (để hướng dẫn người dùng khi cần)
-- **Cài Supabase mới:** sửa email ở dòng `insert into public.quantri` trong `supabase.sql` → SQL Editor, New query, dán cả file, Run → Authentication: tắt "Allow new users to sign up" → Users, Add user (đúng email đó, tích Auto Confirm) → Project Settings, API Keys: lấy Project URL (không kèm `/rest/v1`) và Publishable key điền vào `cauhinh.js`.
+- **Cài Supabase mới:** sửa email ở dòng `insert into public.quantri` trong `supabase.sql` → SQL Editor, New query, dán cả file, Run → Authentication: tắt "Allow new users to sign up" → Users, Add user (đúng email đó, tích Auto Confirm) → Project Settings, API Keys: lấy Project URL (không kèm `/rest/v1`) và Publishable key, đưa vào GitHub Secrets `SUPABASE_URL`, `SUPABASE_KEY` và file `.env` trên máy.
+- **Đổi khóa:** Supabase → API Keys → tạo Publishable key mới → cập nhật GitHub Secret `SUPABASE_KEY` + `.env` → chạy lại workflow Pages → xóa khóa cũ.
+- **Sửa `supabase.sql` xong** phải chạy lại cả file trong SQL Editor thì Supabase mới có thay đổi.
 - **Quên mật khẩu:** Supabase → Authentication → Users → đặt lại.
 - **Khôi phục bản cũ:** `select id, luc, nguoisua from noidung_lichsu order by id desc;` rồi `update noidung set data = (select data from noidung_lichsu where id = <số>) where id = 1;`
 - **Gói miễn phí tự tạm dừng** sau khoảng 1 tuần không có truy cập: nhắc người dùng mở trang vài ngày trước hội nghị.
 - **GitHub Pages:** Settings → Pages → Source: GitHub Actions. Tên miền riêng: bản ghi CNAME trỏ `naut001.github.io`, rồi Settings → Pages → Custom domain, tích Enforce HTTPS.
-- **Máy chủ Trường:** chép `public/` lên (nginx: `rsync -a --delete public/ /var/www/ussh-cds/`; IIS: thư mục site + `deploy/web.config`). Trong `deploy/` thay `TEN-MIEN`, `XXXX.supabase.co`, đường dẫn chứng chỉ. Tên miền: bản ghi A trỏ IP máy chủ. Sửa nội dung không cần chép lại, sửa code thì chép lại.
+- **Máy chủ Trường:** chép `public/` lên, rồi điền URL + Publishable key vào `js/cauhinh.js` của BẢN TRÊN MÁY CHỦ (nginx: `rsync -a --delete public/ /var/www/ussh-cds/`; IIS: thư mục site + `deploy/web.config`). Trong `deploy/` thay `TEN-MIEN`, `XXXX.supabase.co`, đường dẫn chứng chỉ. Tên miền: bản ghi A trỏ IP máy chủ. Sửa nội dung không cần chép lại, sửa code thì chép lại.
 - **Cả hai nơi** cần hai tên miền khác nhau; một tên miền chỉ trỏ được một nơi.
 
 ## Tài liệu liên quan (riêng tư, trên claude.ai)

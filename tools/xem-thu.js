@@ -1,8 +1,9 @@
 'use strict';
 // Xem thử trên máy, không cần mạng và không đụng tới Supabase thật.
 //   node tools/xem-thu.js            → trang ở http://127.0.0.1:3000, dùng Supabase GIẢ LẬP (in ra email + mật khẩu thử)
-//   node tools/xem-thu.js --that     → trang ở http://127.0.0.1:3000, dùng Supabase THẬT theo public/js/cauhinh.js
-// Chế độ giả lập tự thay js/cauhinh.js khi phục vụ, nên KHÔNG cần sửa file cauhinh.js.
+//   node tools/xem-thu.js --that     → trang ở http://127.0.0.1:3000, dùng Supabase THẬT
+//        lấy SUPABASE_URL và SUPABASE_KEY từ file .env ở thư mục gốc (file này không đưa lên GitHub) hoặc biến môi trường.
+// Cả hai chế độ đều tự tạo js/cauhinh.js khi phục vụ, nên KHÔNG cần sửa file cauhinh.js.
 // Chỉ để thử trên máy. Khi triển khai, máy chủ chỉ cần phục vụ thư mục public/ như file tĩnh.
 const http = require('http');
 const crypto = require('crypto');
@@ -10,6 +11,25 @@ const fs = require('fs');
 const path = require('path');
 
 const THAT = process.argv.includes('--that');
+function docEnv() {
+  const env = Object.assign({}, process.env);
+  try {
+    for (const dong of fs.readFileSync(path.join(__dirname, '..', '.env'), 'utf8').split(/\r?\n/)) {
+      const m = /^\s*([A-Z_]+)\s*=\s*['"]?([^'"#\s]*)/.exec(dong);
+      if (m && !env[m[1]]) env[m[1]] = m[2];
+    }
+  } catch (_) { /* không có .env */ }
+  return env;
+}
+let CAUHINH_THAT = '';
+if (THAT) {
+  const env = docEnv();
+  if (!env.SUPABASE_URL || !env.SUPABASE_KEY) {
+    console.error('Thiếu SUPABASE_URL, SUPABASE_KEY. Tạo file .env ở thư mục gốc:\n  SUPABASE_URL=https://xxxx.supabase.co\n  SUPABASE_KEY=sb_publishable_...');
+    process.exit(1);
+  }
+  CAUHINH_THAT = 'window.CDS_CAUHINH = ' + JSON.stringify({ supabaseUrl: env.SUPABASE_URL, supabaseKey: env.SUPABASE_KEY }) + ';\n';
+}
 const WEB_PORT = Number(process.env.PORT || 3000);
 const PUBLIC = path.join(__dirname, '..', 'public');
 const LOAI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
@@ -18,7 +38,9 @@ const PORT = Number(process.env.SB_PORT || 54321);
 const EMAIL = (process.env.SB_EMAIL || 'minhtuan@hcmussh.edu.vn').toLowerCase();
 let matkhau = process.env.SB_MATKHAU || ('Thu' + crypto.randomBytes(5).toString('hex') + '9');
 const QUANTRI = new Set([EMAIL]);
-let noidung = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'noidung.json'), 'utf8'));
+// Dữ liệu giả lập: lấy đúng khối dữ liệu ban đầu trong supabase.sql (một nguồn duy nhất)
+const SQL = fs.readFileSync(path.join(__dirname, '..', 'supabase.sql'), 'utf8');
+let noidung = JSON.parse(/\$noidung\$([\s\S]*?)\$noidung\$/.exec(SQL)[1]);
 const nhatky = [];
 const anh = new Map();
 const phien = new Map(); // token -> email
@@ -82,9 +104,9 @@ http.createServer((req, res) => {
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (_) { p = '/'; }
   if (p.endsWith('/')) p += 'index.html';
-  if (!THAT && p === '/js/cauhinh.js') {
+  if (p === '/js/cauhinh.js') {
     res.writeHead(200, { 'Content-Type': LOAI['.js'], 'Cache-Control': 'no-store' });
-    return res.end("window.CDS_CAUHINH = { supabaseUrl: 'http://127.0.0.1:" + PORT + "', supabaseKey: 'gia-lap' };\n");
+    return res.end(THAT ? CAUHINH_THAT : "window.CDS_CAUHINH = { supabaseUrl: 'http://127.0.0.1:" + PORT + "', supabaseKey: 'gia-lap' };\n");
   }
   const f = path.normalize(path.join(PUBLIC, p));
   if (!f.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
@@ -96,5 +118,5 @@ http.createServer((req, res) => {
 }).listen(WEB_PORT, '127.0.0.1', () => {
   console.log('Trang chiếu:  http://127.0.0.1:' + WEB_PORT + '/');
   console.log('Quản trị:     http://127.0.0.1:' + WEB_PORT + '/quantri.html');
-  console.log(THAT ? 'Đang dùng Supabase THẬT theo public/js/cauhinh.js' : 'Đang dùng Supabase GIẢ LẬP (dữ liệu mất khi tắt)');
+  console.log(THAT ? 'Đang dùng Supabase THẬT theo file .env' : 'Đang dùng Supabase GIẢ LẬP (dữ liệu mất khi tắt)');
 });

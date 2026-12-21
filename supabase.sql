@@ -44,7 +44,8 @@ alter table public.nhatky         enable row level security;
 
 -- Quyền mức bảng: chặn mọi thao tác ghi trực tiếp từ trình duyệt.
 revoke all on public.quantri, public.noidung, public.noidung_lichsu, public.nhatky from anon, authenticated;
-grant select on public.noidung to anon, authenticated;
+-- Người xem chỉ đọc được cột nội dung, KHÔNG đọc được nguoisua (email quản trị).
+grant select (id, data, capnhat) on public.noidung to anon, authenticated;
 grant select on public.nhatky, public.noidung_lichsu to authenticated;
 
 -- ------------------------------------------------------------ 2. HÀM KIỂM TRA QUYỀN
@@ -163,7 +164,7 @@ drop policy if exists "quan tri xoa anh" on storage.objects;
 create policy "quan tri xoa anh" on storage.objects for delete to authenticated
   using (bucket_id = 'anh' and public.la_quantri());
 
--- ------------------------------------------------------------ 6. DỮ LIỆU BAN ĐẦU (chép từ data/noidung.json)
+-- ------------------------------------------------------------ 6. DỮ LIỆU BAN ĐẦU (tools/xem-thu.js cũng đọc khối này làm dữ liệu giả lập)
 -- Nếu Supabase đã có nội dung thì lệnh này không ghi đè.
 -- Muốn nạp lại từ đầu (mất nội dung đang có): đổi "do nothing" thành
 --   do update set data = excluded.data, capnhat = now()

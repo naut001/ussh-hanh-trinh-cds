@@ -1,5 +1,4 @@
 * text=auto eol=lf
-*.sh text eol=lf
 *.config text eol=crlf
 *.png binary
 *.jpg binary

@@ -1,7 +1,8 @@
 name: Đưa trang chiếu lên GitHub Pages
 
-# Chỉ đưa thư mục public/ lên (file tĩnh). Trang chiếu và trang quản trị đọc, ghi thẳng vào Supabase
-# theo public/js/cauhinh.js. Workflow chèn CSP chỉ cho phép gọi đúng địa chỉ Supabase đó.
+# Chỉ đưa thư mục public/ lên (file tĩnh). Trang chiếu và trang quản trị đọc, ghi thẳng vào Supabase.
+# Địa chỉ và Publishable key KHÔNG nằm trong repo: lấy từ GitHub Secrets SUPABASE_URL, SUPABASE_KEY
+# (Settings → Secrets and variables → Actions). Workflow chèn CSP chỉ cho phép gọi đúng địa chỉ đó.
 
 on:
   push:
@@ -24,18 +25,25 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Dựng bản tĩnh
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
         run: |
+          SB="${SUPABASE_URL%/}"
+          SB="${SB%/rest/v1}"
+          if ! echo "$SB" | grep -qE '^https://[a-z0-9-]+\.supabase\.(co|in)$'; then
+            echo "::error::Chưa có hoặc sai GitHub Secret SUPABASE_URL (dạng https://xxxx.supabase.co)"; exit 1
+          fi
+          if ! echo "$SUPABASE_KEY" | grep -qE '^sb_publishable_[A-Za-z0-9_-]+$'; then
+            echo "::error::Chưa có hoặc sai GitHub Secret SUPABASE_KEY (phải là Publishable key sb_publishable_...)"; exit 1
+          fi
           mkdir -p _site
           cp -r public/. _site/
-          SB=$(grep -oE "https://[a-z0-9-]+\.supabase\.(co|in)" public/js/cauhinh.js | head -1 || true)
-          if [ -z "$SB" ]; then
-            echo "::warning::Chưa điền supabaseUrl trong public/js/cauhinh.js: trang sẽ báo chưa cấu hình."
-          fi
+          printf "window.CDS_CAUHINH = { supabaseUrl: '%s', supabaseKey: '%s' };\n" "$SB" "$SUPABASE_KEY" > _site/js/cauhinh.js
           CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $SB; font-src 'self'; connect-src 'self' $SB; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
           for f in _site/*.html; do
             sed -i "s|<meta charset=\"utf-8\">|<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"$CSP\">\n<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">|" "$f"
           done
-          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
           touch _site/.nojekyll
           grep -c "Content-Security-Policy" _site/*.html
           find _site -type f | sort
