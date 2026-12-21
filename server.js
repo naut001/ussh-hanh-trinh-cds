@@ -33,7 +33,7 @@ for (const d of [DATA, UPLOADS, BACKUP_DIR]) fs.mkdirSync(d, { recursive: true }
 
 // Không chạy bằng quyền root: nếu bị khai thác, thiệt hại giới hạn trong user của ứng dụng
 if (typeof process.getuid === 'function' && process.getuid() === 0 && !CFG.allowRoot) {
-  console.error('Không chạy máy chủ bằng tài khoản root. Hãy tạo user riêng (xem deploy/HUONG-DAN-TRIEN-KHAI.md).');
+  console.error('Không chạy máy chủ bằng tài khoản root. Hãy tạo user riêng (xem README.md, mục Máy chủ của Trường).');
   process.exit(1);
 }
 

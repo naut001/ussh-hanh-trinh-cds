@@ -94,7 +94,7 @@
 
   async function docNoiDung() {
     const rows = await req('GET', '/rest/v1/noidung?id=eq.1&select=data');
-    if (!Array.isArray(rows) || !rows[0]) throw loi('Supabase chưa có dữ liệu (chạy file supabase/2-du-lieu-ban-dau.sql)');
+    if (!Array.isArray(rows) || !rows[0]) throw loi('Supabase chưa có dữ liệu (chạy file supabase.sql)');
     return rows[0].data;
   }
   async function dsAnh(at) {
