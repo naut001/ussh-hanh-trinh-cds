@@ -312,7 +312,10 @@
 
   // ---------------------------------------------------------------- bố cục, điều hướng
   const isMobile = () => !PREVIEW && (innerWidth < 1000 || innerHeight > innerWidth * 1.05);
+  const cuaSo = () => innerWidth + 'x' + innerHeight + '@' + (devicePixelRatio || 1);
+  let daCanh = '';
   function fit() {
+    daCanh = cuaSo();
     const was = mob;
     mob = isMobile();
     document.body.classList.toggle('mob', mob);
@@ -325,10 +328,11 @@
       const r = devicePixelRatio || 1;
       const w = Math.max(16, Math.floor(Math.min(innerWidth / 1600, innerHeight / 900) * 1600 * r / 16) * 16) / r;
       const k = w / 1600;
+      // Độ lệch để trong transform (số thực), vì left/top bị làm tròn theo 1/64 px.
+      const x = Math.round((innerWidth - w) / 2 * r) / r, y = Math.round((innerHeight - 900 * k) / 2 * r) / r;
       st.transformOrigin = '0 0';
-      st.left = Math.round((innerWidth - w) / 2 * r) / r + 'px';
-      st.top = Math.round((innerHeight - 900 * k) / 2 * r) / r + 'px';
-      st.transform = 'scale(' + k + ')';
+      st.left = st.top = '0px';
+      st.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + k + ')';
     }
     if (was !== mob && slides.length) setupMode();
   }
@@ -485,6 +489,9 @@
     sx = null;
   });
   addEventListener('resize', fit);
+  document.addEventListener('fullscreenchange', fit);
+  // Đổi tỉ lệ hiển thị Windows / kéo cửa sổ sang màn hình khác: devicePixelRatio đổi mà có khi không có sự kiện nào.
+  setInterval(() => { if (cuaSo() !== daCanh) fit(); }, 500);
   // Điện thoại: trang hiện tại = trang có mép trên vừa qua 40% chiều cao màn hình (trang dài vẫn tính đúng)
   let cuon = 0;
   addEventListener('scroll', () => {
