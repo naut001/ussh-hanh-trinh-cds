@@ -175,6 +175,11 @@
     if (e.source === $('#pvf2').contentWindow) pvReady.pvf2 = true;
     schedulePreview();
   });
+  // Khung xem trước báo "sẵn sàng" một lần; nếu trang này chưa kịp nghe thì hỏi lại đến khi được trả lời.
+  const hoiKhung = setInterval(() => {
+    for (const id of ['pvf', 'pvf2']) if (!pvReady[id]) { const w = $('#' + id).contentWindow; if (w) w.postMessage({ kieu: 'xemtruoc-hoi' }, location.origin); }
+    if (pvReady.pvf && pvReady.pvf2) clearInterval(hoiKhung);
+  }, 400);
   function schedulePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(sendPreview, 250); }
   function sendPreview() {
     if (!D) return;

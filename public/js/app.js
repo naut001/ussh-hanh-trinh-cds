@@ -546,7 +546,9 @@
   if (PREVIEW) {
     // Trang quản trị gửi dữ liệu chưa lưu để xem trước
     addEventListener('message', e => {
-      if (e.origin !== location.origin || !e.data || e.data.kieu !== 'xemtruoc') return;
+      if (e.origin !== location.origin || !e.data) return;
+      if (e.data.kieu === 'xemtruoc-hoi') return void parent.postMessage({ kieu: 'xemtruoc-sansang' }, location.origin);
+      if (e.data.kieu !== 'xemtruoc') return;
       build(e.data.noidung, e.data.trang);
     });
     parent.postMessage({ kieu: 'xemtruoc-sansang' }, location.origin);
