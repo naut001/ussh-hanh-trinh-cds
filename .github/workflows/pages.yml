@@ -1,0 +1,50 @@
+name: Đưa trang chiếu lên GitHub Pages
+
+# Bản trên Pages là bản CHỈ XEM: không có máy chủ, không đăng nhập, không sửa nội dung.
+# Nội dung lấy từ data/noidung.json trong repo. Sửa nội dung ở trang quản trị (máy có chạy server.js),
+# rồi commit file data/noidung.json và đẩy lên: Pages tự cập nhật.
+
+on:
+  push:
+    branches: [main]
+    paths: ['public/**', 'data/noidung.json', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dựng bản tĩnh (bỏ trang quản trị và ảnh tải lên)
+        run: |
+          mkdir -p _site/data
+          cp -r public/. _site/
+          rm -f _site/quantri.html _site/js/quantri.js _site/css/quantri.css
+          rm -rf _site/uploads
+          cp data/noidung.json _site/data/noidung.json
+          printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
+          touch _site/.nojekyll
+          echo "Các file đưa lên:" && find _site -type f | sort
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

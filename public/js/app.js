@@ -248,7 +248,7 @@
     if (C.tieudetab && !PREVIEW) document.title = C.tieudetab;
     document.body.classList.toggle('noanim', C.hieuung === false);
     document.getElementById('pg').classList.toggle('an', C.sotrang === false);
-    document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW;
+    document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW || staticMode;
     document.getElementById('bPlay').hidden = !(C.tuchay && C.tuchay.bat);
     document.getElementById('bNotes').hidden = !(C.ghichu && C.ghichu.bat);
   }
@@ -451,9 +451,14 @@
   addEventListener('resize', fit);
 
   // ---------------------------------------------------------------- khởi động
+  // Có máy chủ: đọc qua API. Bản tĩnh (GitHub Pages, Live Server): đọc file, ẩn nút quản trị.
+  let staticMode = false;
   async function loadContent() {
-    for (const url of ['api/noidung', '../data/noidung.json', 'data/noidung.json']) {
-      try { const r = await fetch(url, { cache: 'no-store' }); if (r.ok) return await r.json(); } catch (_) { /* thử nguồn khác */ }
+    for (const url of ['api/noidung', 'data/noidung.json', '../data/noidung.json']) {
+      try {
+        const r = await fetch(url, { cache: 'no-store' });
+        if (r.ok && /json/.test(r.headers.get('content-type') || '')) { staticMode = !url.startsWith('api/'); return await r.json(); }
+      } catch (_) { /* thử nguồn khác */ }
     }
     return { caidat: {}, trang: [], chiso: [] };
   }
