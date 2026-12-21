@@ -316,7 +316,20 @@
     const was = mob;
     mob = isMobile();
     document.body.classList.toggle('mob', mob);
-    stage.style.transform = mob ? 'none' : 'translate(-50%,-50%) scale(' + Math.min(innerWidth / 1600, innerHeight / 900) + ')';
+    const st = stage.style;
+    if (mob) {
+      st.transform = 'none'; st.left = st.top = st.transformOrigin = '';
+    } else {
+      // Khung trang đặt đúng điểm ảnh nguyên (rộng chia hết 16 → cao 9/16 cũng nguyên),
+      // để viền trang không nhấp nháy khi ảnh nền chuyển động.
+      const r = devicePixelRatio || 1;
+      const w = Math.max(16, Math.floor(Math.min(innerWidth / 1600, innerHeight / 900) * 1600 * r / 16) * 16) / r;
+      const k = w / 1600;
+      st.transformOrigin = '0 0';
+      st.left = Math.round((innerWidth - w) / 2 * r) / r + 'px';
+      st.top = Math.round((innerHeight - 900 * k) / 2 * r) / r + 'px';
+      st.transform = 'scale(' + k + ')';
+    }
     if (was !== mob && slides.length) setupMode();
   }
   function restart(s) {

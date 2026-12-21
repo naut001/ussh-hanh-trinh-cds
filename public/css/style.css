@@ -6,7 +6,7 @@ html,body{height:100%;background:#020f1f;overflow:hidden;font-family:"Be Vietnam
 #stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;background:var(--navy)}
 .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s}
 .slide.on{opacity:1;pointer-events:auto}
-.bgph{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.08)}
+.bgph{position:absolute;inset:-6px;background-size:cover;background-position:center;transform:scale(1.08);backface-visibility:hidden}
 .slide.on .bgph{animation:kb 14s ease-out forwards}
 @keyframes kb{to{transform:scale(1)}}
 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,24,48,.94) 0%,rgba(2,30,60,.82) 45%,rgba(2,30,60,.35) 100%)}
