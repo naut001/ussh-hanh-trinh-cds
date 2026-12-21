@@ -65,7 +65,7 @@
     const a = Math.max(0, Math.min(100, Number(n.dotoi == null ? 85 : n.dotoi))) / 100;
     const shade = el('div', 'shade');
     if (n.kieu === 'anh' && safeImg(n.anh)) {
-      const bg = el('div', 'bgph' + (n.chuyendong === false ? ' tinh' : ''));
+      const bg = el('div', 'bgph');
       bg.style.backgroundImage = 'url("' + safeImg(n.anh) + '")';
       bg.style.backgroundPosition = { tren: 'center top', duoi: 'center bottom' }[n.vitri] || 'center';
       s.appendChild(bg);
@@ -337,7 +337,7 @@
     if (was !== mob && slides.length) setupMode();
   }
   function restart(s) {
-    s.querySelectorAll('.a,.bgph').forEach(x => { x.style.animation = 'none'; void x.offsetHeight; x.style.animation = ''; });
+    s.querySelectorAll('.a').forEach(x => { x.style.animation = 'none'; void x.offsetHeight; x.style.animation = ''; });
   }
   function go(i) {
     if (!slides.length) return;

@@ -6,9 +6,7 @@ html,body{height:100%;background:#020f1f;overflow:hidden;font-family:"Be Vietnam
 #stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;background:var(--navy)}
 .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s}
 .slide.on{opacity:1;pointer-events:auto}
-.bgph{position:absolute;inset:-2%;background-size:cover;background-position:center;transform:scale(1.08);backface-visibility:hidden}
-.slide.on .bgph{animation:kb 14s ease-out forwards;will-change:transform}
-@keyframes kb{to{transform:scale(1)}}
+.bgph{position:absolute;inset:0;background-size:cover;background-position:center}
 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,24,48,.94) 0%,rgba(2,30,60,.82) 45%,rgba(2,30,60,.35) 100%)}
 .shade.full{background:radial-gradient(1200px 700px at 80% 10%,#0b5c93 0%,#04294a 55%,#021a33 100%)}
 .pad{position:absolute;left:96px;right:96px;top:90px;bottom:110px}
@@ -148,8 +146,6 @@ body.mob #nav #bFull{display:none}
 .yr.giua .ms li:before{top:21px}
 .ms.cot2{columns:2;column-gap:40px}.ms.cot2 li{break-inside:avoid}
 body.noanim .a{opacity:1!important;animation:none!important}
-body.noanim .slide.on .bgph{animation:none!important}
-.bgph.tinh{transform:none!important;animation:none!important}
 #pg.an,#rail.an{display:none}
 /* trước và sau */
 .ba{margin-top:36px;display:grid;gap:14px}

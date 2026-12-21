@@ -325,8 +325,7 @@
           el('div', { class: 'form' },
             el('label', {}, 'Chọn ảnh', s),
             el('label', {}, 'Phần ảnh được giữ', pos),
-            field(n, 'dotoi', 'Độ tối lớp phủ (để chữ dễ đọc): kéo sang phải là tối hơn', 'range', { full: 1 }),
-            field(n, 'chuyendong', 'Ảnh chuyển động chậm (zoom nhẹ)', 'check'))));
+            field(n, 'dotoi', 'Độ tối lớp phủ (để chữ dễ đọc): kéo sang phải là tối hơn', 'range', { full: 1 }))));
       } else {
         box.append(el('div', { class: 'g2 mt10' },
           field(n, 'mau1', n.kieu === 'mau' ? 'Màu nền' : 'Màu sáng (góc trên phải)', 'color'),
