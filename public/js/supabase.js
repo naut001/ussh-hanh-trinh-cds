@@ -183,7 +183,7 @@
     }
     throw loi('Không hỗ trợ: ' + r, 400);
   }
-  const ANH_GOC = ['campus', 'crowd', 'flag', 'future', 'grad', 'green', 'laptop', 'reading'].map(n => 'assets/img/' + n + '.jpg');
+  const ANH_GOC = ['saigon', 'linhxuan', 'hoinghi', 'hoithao-cds', 'taphuan-ai', 'green', 'grad', 'reading', 'crowd', 'campus', 'laptop', 'future', 'flag'].map(n => 'assets/img/' + n + '.jpg');
 
   window.CDS_SB = { bat: true, url: URL0, anhPublic: ANH_PUBLIC, nhacPublic: NHAC_PUBLIC, call, docNoiDung };
 })();

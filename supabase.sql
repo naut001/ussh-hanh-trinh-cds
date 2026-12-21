@@ -223,18 +223,18 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giay": 0,
       "nen": {
         "kieu": "anh",
-        "anh": "assets/img/campus.jpg",
+        "anh": "assets/img/saigon.jpg",
         "mau1": "#0b5c93",
         "mau2": "#021a33",
-        "dotoi": 80,
+        "dotoi": 82,
         "vitri": "giua",
         "chuyendong": true
       },
-      "ghichu": "Giới thiệu: nhìn lại 5 năm chuyển đổi số và kế hoạch đến 2030.",
-      "sukien": "Hội nghị viên chức, người lao động",
+      "ghichu": "Mở đầu: nhìn lại chặng đường chuyển đổi số 2020–2025 và định hướng phát triển đến năm 2030.",
+      "sukien": "Hội nghị đại biểu viên chức, người lao động",
       "tieude1": "Hành trình",
       "tieude2": "chuyển đổi số",
-      "phude": "Trường Đại học Khoa học Xã hội và Nhân văn, ĐHQG-HCM\nNhìn lại 2020–2025 · Hướng tới 2030",
+      "phude": "Trường Đại học Khoa học Xã hội và Nhân văn, ĐHQG-HCM\nNhìn lại giai đoạn 2020–2025 · Định hướng đến năm 2030",
       "hienlogo": true
     },
     {
@@ -246,32 +246,32 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giay": 0,
       "nen": {
         "kieu": "anh",
-        "anh": "assets/img/campus.jpg",
+        "anh": "assets/img/linhxuan.jpg",
         "mau1": "#0b5c93",
         "mau2": "#021a33",
-        "dotoi": 85,
+        "dotoi": 84,
         "vitri": "giua",
         "chuyendong": true
       },
       "ghichu": "",
       "nam": "2020",
-      "nhan": "Đặt nền hạ tầng",
-      "tieude": "Chuẩn bị “đường ray” cho mọi hệ thống số",
+      "nhan": "Chuẩn bị hạ tầng",
+      "tieude": "Hình thành hạ tầng kỹ thuật tập trung",
       "sohangmuc": "",
       "nhansohangmuc": "hạng mục triển khai",
       "bocuc": "trai",
       "cacmoc": [
         {
           "nhan": "10/2020",
-          "noidung": "Phòng máy chủ tại cơ sở Linh Xuân đi vào vận hành"
+          "noidung": "Đưa vào vận hành phòng máy chủ tại cơ sở Linh Xuân"
         },
         {
           "nhan": "2019–2021",
-          "noidung": "Nâng cấp máy chủ, lưu trữ, mạng và bảo mật"
+          "noidung": "Đầu tư, nâng cấp máy chủ, thiết bị lưu trữ, mạng và bảo mật"
         },
         {
-          "nhan": "Hạ tầng",
-          "noidung": "Hệ thống quản lý mạng, sao lưu, ảo hóa"
+          "nhan": "Vận hành",
+          "noidung": "Triển khai hệ thống giám sát mạng, ảo hóa và sao lưu dữ liệu"
         }
       ]
     },
@@ -284,36 +284,36 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giay": 0,
       "nen": {
         "kieu": "anh",
-        "anh": "assets/img/laptop.jpg",
+        "anh": "assets/img/hoinghi.jpg",
         "mau1": "#0b5c93",
         "mau2": "#021a33",
-        "dotoi": 85,
+        "dotoi": 86,
         "vitri": "giua",
         "chuyendong": true
       },
       "ghichu": "",
       "nam": "2021",
-      "nhan": "Định hướng",
-      "tieude": "Chuyển đổi số trở thành chủ trương của Nhà trường",
+      "nhan": "Xác lập chủ trương",
+      "tieude": "Chuyển đổi số thành nhiệm vụ trọng tâm của Trường",
       "sohangmuc": "",
       "nhansohangmuc": "hạng mục triển khai",
       "bocuc": "trai",
       "cacmoc": [
         {
           "nhan": "07/05/2021",
-          "noidung": "Đảng ủy Trường ban hành Nghị quyết 07-NQ/ĐU về chuyển đổi số"
+          "noidung": "Đảng ủy Trường ban hành Nghị quyết 07-NQ/ĐU về lãnh đạo công tác chuyển đổi số"
         },
         {
           "nhan": "09/2021",
-          "noidung": "Hội đồng đánh giá luận văn, luận án trực tuyến"
+          "noidung": "Tổ chức hội đồng đánh giá luận văn, luận án theo hình thức trực tuyến"
         },
         {
           "nhan": "11/2021",
-          "noidung": "Đào tạo trực tuyến kết hợp truyền thống"
+          "noidung": "Triển khai giảng dạy trực tuyến kết hợp trực tiếp"
         },
         {
           "nhan": "2021–2022",
-          "noidung": "Hệ thống học tập trực tuyến LMS đưa vào sử dụng"
+          "noidung": "Đưa hệ thống quản lý học tập trực tuyến LMS vào sử dụng toàn trường"
         }
       ]
     },
@@ -335,8 +335,8 @@ insert into public.noidung (id, data) values (1, $noidung${
       },
       "ghichu": "",
       "nam": "2022",
-      "nhan": "Đề án chuyển đổi số",
-      "tieude": "Bắt đầu số hóa công tác quản trị",
+      "nhan": "Khởi động Đề án",
+      "tieude": "Triển khai số hóa công tác quản trị đại học",
       "sohangmuc": "13",
       "nhansohangmuc": "hạng mục triển khai",
       "bocuc": "trai",
@@ -347,15 +347,15 @@ insert into public.noidung (id, data) values (1, $noidung${
         },
         {
           "nhan": "Đào tạo",
-          "noidung": "Đăng ký môn học, thời khóa biểu, quản lý tuyển sinh"
+          "noidung": "Đăng ký học phần, xếp thời khóa biểu, quản lý tuyển sinh"
         },
         {
           "nhan": "Hành chính",
-          "noidung": "Công văn, lịch công tác, phòng họp, kiểm phiếu"
+          "noidung": "Quản lý công văn, lịch công tác, phòng họp và kiểm phiếu"
         },
         {
           "nhan": "Tài chính",
-          "noidung": "Quản lý học phí, gạch nợ liên kết ngân hàng"
+          "noidung": "Quản lý học phí, đối soát và gạch nợ liên kết ngân hàng"
         }
       ]
     },
@@ -377,27 +377,27 @@ insert into public.noidung (id, data) values (1, $noidung${
       },
       "ghichu": "",
       "nam": "2023",
-      "nhan": "Mở rộng",
-      "tieude": "Dữ liệu được chuẩn hóa, website về chung một nhà",
+      "nhan": "Mở rộng đồng bộ",
+      "tieude": "Chuẩn hóa dữ liệu và quy tụ hệ thống website",
       "sohangmuc": "35",
       "nhansohangmuc": "hạng mục triển khai",
       "bocuc": "trai",
       "cacmoc": [
         {
           "nhan": "Hạ tầng",
-          "noidung": "Tường lửa bảo vệ hệ thống; website các đơn vị chuyển về máy chủ của Trường"
+          "noidung": "Trang bị tường lửa bảo vệ hệ thống; đưa website các đơn vị về hạ tầng Trường"
         },
         {
           "nhan": "Dữ liệu",
-          "noidung": "Chuẩn hóa dữ liệu sinh viên; đồng bộ dữ liệu với ĐHQG-HCM"
+          "noidung": "Chuẩn hóa dữ liệu người học; kết nối, đồng bộ dữ liệu với ĐHQG-HCM"
         },
         {
           "nhan": "Người học",
-          "noidung": "Khảo sát trực tuyến, chatbot giai đoạn 1, ứng dụng di động"
+          "noidung": "Khảo sát trực tuyến, thiết kế ứng dụng di động và trợ lý hỏi đáp giai đoạn 1"
         },
         {
           "nhan": "Đào tạo",
-          "noidung": "Lịch thi, phòng học, thời khóa biểu cho sinh viên"
+          "noidung": "Quản lý phòng học, lịch thi và thời khóa biểu phục vụ sinh viên"
         }
       ]
     },
@@ -419,27 +419,27 @@ insert into public.noidung (id, data) values (1, $noidung${
       },
       "ghichu": "",
       "nam": "2024",
-      "nhan": "Tăng tốc",
-      "tieude": "Dịch vụ số đến tay người học và viên chức",
+      "nhan": "Tăng tốc triển khai",
+      "tieude": "Đưa dịch vụ số đến viên chức và người học",
       "sohangmuc": "60",
       "nhansohangmuc": "hạng mục triển khai",
       "bocuc": "trai",
       "cacmoc": [
         {
           "nhan": "01/2024",
-          "noidung": "Ra mắt ứng dụng USSH-VNUHCM (iOS, Android), tích hợp thẻ điện tử"
+          "noidung": "Ra mắt ứng dụng di động USSH-VNUHCM, tích hợp thẻ điện tử"
         },
         {
           "nhan": "01–02/2024",
-          "noidung": "Tra cứu văn bằng, chứng chỉ trực tuyến; Không gian văn hóa Hồ Chí Minh (18/02/2024)"
+          "noidung": "Mở cổng tra cứu văn bằng, chứng chỉ; khánh thành Không gian văn hóa Hồ Chí Minh"
         },
         {
           "nhan": "Hành chính",
-          "noidung": "Ký số trên ứng dụng, lịch công tác toàn trường, thanh toán học phí mã QR"
+          "noidung": "Áp dụng chữ ký số trên ứng dụng, lịch công tác toàn trường, đóng học phí mã QR"
         },
         {
           "nhan": "Quản trị",
-          "noidung": "Dữ liệu dùng chung, quản lý Đảng viên, đánh giá viên chức và người lao động"
+          "noidung": "Vận hành kho dữ liệu dùng chung, quản lý Đảng viên và đánh giá viên chức"
         }
       ]
     },
@@ -452,28 +452,28 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giay": 0,
       "nen": {
         "kieu": "anh",
-        "anh": "assets/img/crowd.jpg",
+        "anh": "assets/img/taphuan-ai.jpg",
         "mau1": "#0b5c93",
         "mau2": "#021a33",
-        "dotoi": 85,
+        "dotoi": 88,
         "vitri": "giua",
         "chuyendong": true
       },
       "ghichu": "",
       "nam": "2025",
-      "nhan": "Hoàn thiện",
-      "tieude": "Khép lại giai đoạn 1, chuẩn bị giai đoạn mới",
+      "nhan": "Hoàn thiện giai đoạn 1",
+      "tieude": "Khép lại giai đoạn 2021–2025, mở nền cho chặng mới",
       "sohangmuc": "27",
       "nhansohangmuc": "hạng mục triển khai",
       "bocuc": "trai",
       "cacmoc": [
         {
           "nhan": "14/04/2025",
-          "noidung": "Chương trình đột phá khoa học công nghệ, đổi mới sáng tạo và chuyển đổi số (NQ 57-NQ/TW)"
+          "noidung": "Ban hành Chương trình đột phá phát triển KHCN, đổi mới sáng tạo và chuyển đổi số"
         },
         {
-          "nhan": "Tuyển sinh",
-          "noidung": "Tuyển sinh đại học nhiều phân hệ, tuyển sinh và quản lý sau đại học, xét tốt nghiệp"
+          "nhan": "Đào tạo",
+          "noidung": "Mở rộng tuyển sinh đại học nhiều hệ, tuyển sinh – quản lý sau đại học, xét tốt nghiệp"
         },
         {
           "nhan": "Dữ liệu",
@@ -481,7 +481,7 @@ insert into public.noidung (id, data) values (1, $noidung${
         },
         {
           "nhan": "Con người",
-          "noidung": "Bình dân học vụ số (05–10/2025), tập huấn AI; 610 người góp ý cho giai đoạn mới"
+          "noidung": "Hưởng ứng Bình dân học vụ số, tập huấn AI; tiếp nhận 610 ý kiến góp ý cho Đề án mới"
         }
       ]
     },
@@ -502,8 +502,8 @@ insert into public.noidung (id, data) values (1, $noidung${
         "chuyendong": true
       },
       "ghichu": "",
-      "nhan": "Kết quả 2020–2025",
-      "tieude": "Những con số của *5 năm*",
+      "nhan": "Tổng kết 2020–2025",
+      "tieude": "Kết quả nổi bật sau *5 năm* triển khai",
       "nhom": "ketqua",
       "toida": 8,
       "hienphanhe": false
@@ -525,13 +525,13 @@ insert into public.noidung (id, data) values (1, $noidung${
         "chuyendong": true
       },
       "ghichu": "",
-      "nhan": "Hệ thống số của Trường",
-      "tieude": "*32* hệ thống đang vận hành",
-      "chuthich": "Các hệ thống tiếp tục được nâng cấp, hoàn thiện trong giai đoạn 2026–2030.",
+      "nhan": "Hệ sinh thái ứng dụng",
+      "tieude": "*32* hệ thống số đang vận hành",
+      "chuthich": "Các hệ thống tiếp tục được kết nối, nâng cấp và hoàn thiện trong giai đoạn 2026–2030.",
       "nhomht": [
         {
           "ten": "Đào tạo",
-          "mau": "#2aa3e0",
+          "mau": "#3898d4",
           "ds": [
             "Tuyển sinh đại học",
             "Quản lý đào tạo đại học",
@@ -544,7 +544,7 @@ insert into public.noidung (id, data) values (1, $noidung${
         },
         {
           "ten": "Người học",
-          "mau": "#2fbf71",
+          "mau": "#4db3a2",
           "ds": [
             "Ứng dụng USSH-VNUHCM (thẻ điện tử)",
             "Tra cứu văn bằng trực tuyến",
@@ -556,19 +556,19 @@ insert into public.noidung (id, data) values (1, $noidung${
         },
         {
           "ten": "Hành chính",
-          "mau": "#f39c12",
+          "mau": "#e5b038",
           "ds": [
-            "Văn phòng điện tử e-Office & ký số",
-            "Công văn đi, đến",
+            "Văn phòng điện tử e-Office và ký số",
+            "Quản lý công văn đi, đến",
             "Quản lý phòng họp",
-            "Lịch công tác",
-            "Kết luận của Ban Giám hiệu",
+            "Lịch công tác toàn trường",
+            "Theo dõi kết luận Ban Giám hiệu",
             "Điểm danh cuộc họp"
           ]
         },
         {
           "ten": "Tổ chức – Đảng – Đoàn",
-          "mau": "#e5484d",
+          "mau": "#6ba3d6",
           "ds": [
             "Thông tin cán bộ",
             "Đánh giá viên chức",
@@ -578,7 +578,7 @@ insert into public.noidung (id, data) values (1, $noidung${
         },
         {
           "ten": "Tài chính",
-          "mau": "#a970ff",
+          "mau": "#7fa6c9",
           "ds": [
             "Quản lý học phí",
             "Thu học phí trung tâm",
@@ -600,6 +600,58 @@ insert into public.noidung (id, data) values (1, $noidung${
       ]
     },
     {
+      "id": "th8a4c2",
+      "kieu": "sukien",
+      "bat": true,
+      "ten": "Hội thảo và tọa đàm",
+      "moc": "2025",
+      "giay": 0,
+      "nen": {
+        "kieu": "anh",
+        "anh": "assets/img/hoithao-cds.jpg",
+        "mau1": "#0b5c93",
+        "mau2": "#021a33",
+        "dotoi": 90,
+        "vitri": "giua",
+        "chuyendong": true
+      },
+      "ghichu": "Các diễn đàn học thuật, tọa đàm và chương trình tập huấn giúp lan tỏa nhận thức và năng lực chuyển đổi số trong toàn Trường.",
+      "nhan": "Hội thảo, tọa đàm và tập huấn",
+      "tieude": "Diễn đàn học thuật và *lan tỏa chuyển đổi số*",
+      "ds": [
+        {
+          "thoigian": "04/11/2022",
+          "ten": "Hội thảo khoa học quốc gia “Chuyển đổi số và Quản lý tri thức trong các tổ chức”",
+          "donvi": "Khoa Thư viện – Thông tin học chủ trì tổ chức"
+        },
+        {
+          "thoigian": "15–16/12/2023",
+          "ten": "Hội thảo quốc tế “Khoa học dữ liệu và Trí tuệ nhân tạo trong kỷ nguyên chuyển đổi số”",
+          "donvi": "Phối hợp IEEE, ACIS và ĐH Soongsil (Hàn Quốc); gần 300 đại biểu, 103 báo cáo"
+        },
+        {
+          "thoigian": "10/10/2025",
+          "ten": "Tọa đàm quốc tế “Phát triển năng lực sử dụng trí tuệ nhân tạo trong giáo dục đại học”",
+          "donvi": "Khoa Thư viện – Thông tin học cùng các chuyên gia Anh Quốc và Thái Lan"
+        },
+        {
+          "thoigian": "25/12/2025",
+          "ten": "Hội nghị đại biểu Viên chức và Người lao động năm học 2025–2026",
+          "donvi": "Hội trường Văn Khoa; tổng kết chuyển đổi số, tinh gọn bộ máy và quản trị theo KPI"
+        },
+        {
+          "thoigian": "16/07/2026",
+          "ten": "Tập huấn “Ứng dụng trí tuệ nhân tạo trong công tác chuyên môn cho đội ngũ chuyên viên”",
+          "donvi": "Phòng Tổ chức Cán bộ – Pháp chế phối hợp Trung tâm Tin học"
+        },
+        {
+          "thoigian": "21/08/2026",
+          "ten": "Hội thảo quốc tế “Chuyển đổi số và Quốc tế hóa Giáo dục: Định hướng Phát triển Bền vững”",
+          "donvi": "Khoa Giáo dục phối hợp ĐH Quốc lập Chi Nan (Đài Loan); hơn 100 đại biểu tại Cơ sở Linh Xuân"
+        }
+      ]
+    },
+    {
       "id": "tdfdb73",
       "kieu": "truocsau",
       "bat": false,
@@ -615,7 +667,7 @@ insert into public.noidung (id, data) values (1, $noidung${
         "vitri": "giua",
         "chuyendong": true
       },
-      "ghichu": "Cần kiểm tra lại câu chữ cột \"Trước\" với các phòng ban trước khi bật trang này.",
+      "ghichu": "Cần kiểm tra lại câu chữ cột \"Trước đây\" với các phòng ban trước khi bật trang này.",
       "nhan": "Thay đổi trong công việc hằng ngày",
       "tieude": "Trước và *sau* chuyển đổi số",
       "dong": [
@@ -659,7 +711,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       },
       "ghichu": "Thay bằng câu trích thật từ khảo sát trước khi bật trang này.",
       "nhan": "Tiếng nói người dùng",
-      "tieude": "610 người đã góp ý",
+      "tieude": "610 lượt góp ý từ người học và giảng viên",
       "trich": [
         {
           "noidung": "Điền câu trích từ khảo sát sinh viên.",
@@ -688,19 +740,19 @@ insert into public.noidung (id, data) values (1, $noidung${
         "chuyendong": true
       },
       "ghichu": "",
-      "nhan": "Giai đoạn 2026–2030",
-      "tieude": "Đề án chuyển đổi số *2026–2030*",
-      "mota": "Phê duyệt ngày 03/06/2026 (QĐ 1094). 42 dự án, 144 hạng mục theo 4 lớp kiến trúc: từ hạ tầng và dữ liệu nền đến dịch vụ số, AI và công nghệ chuyên sâu.",
+      "nhan": "Định hướng 2026–2030",
+      "tieude": "Đề án chuyển đổi số giai đoạn *2026–2030*",
+      "mota": "Phê duyệt ngày 03/06/2026 (Quyết định 1094). Gồm 42 dự án và 144 hạng mục theo 4 lớp kiến trúc, triển khai tuần tự từ hạ tầng, dữ liệu nền đến dịch vụ số và trí tuệ nhân tạo.",
       "cot": [
         {
           "nam": "2026",
           "uutien": "Ưu tiên 1",
-          "ten": "Nền tảng",
+          "ten": "Hạ tầng và dữ liệu nền",
           "muc": [
-            "Phòng máy chủ, máy chủ AI, lưu trữ, sao lưu",
-            "Mạng, tường lửa, Wi-Fi",
-            "Website, ứng dụng cho đơn vị",
-            "Tích hợp và kiến trúc dữ liệu"
+            "Mở rộng phòng máy chủ, máy chủ AI, lưu trữ và sao lưu",
+            "Nâng cấp mạng lõi, tường lửa và Wi-Fi toàn trường",
+            "Cập nhật website, ứng dụng cho các đơn vị",
+            "Xây dựng nền tảng tích hợp và kiến trúc dữ liệu"
           ]
         },
         {
@@ -708,10 +760,10 @@ insert into public.noidung (id, data) values (1, $noidung${
           "uutien": "Ưu tiên 2",
           "ten": "Hoàn thiện nghiệp vụ",
           "muc": [
-            "Không gian học tập tại Thư viện",
+            "Không gian học tập hiện đại tại Thư viện",
             "Giám sát an toàn thông tin tập trung",
-            "Đào tạo sau đại học, hệ thống QAIS",
-            "Hồ sơ học tập suốt đời, văn bằng số"
+            "Hoàn thiện đào tạo sau đại học, xây dựng hệ thống bảo đảm chất lượng",
+            "Hồ sơ học tập suốt đời và văn bằng, chứng chỉ số"
           ]
         },
         {
@@ -719,32 +771,32 @@ insert into public.noidung (id, data) values (1, $noidung${
           "uutien": "Ưu tiên 3",
           "ten": "Khai thác dữ liệu",
           "muc": [
-            "Kho dữ liệu dùng chung, kho CSDL lớn",
-            "Chatbot tuyển sinh, trợ lý học tập LMS",
-            "Nâng cấp QAIS kiểm định CTĐT",
-            "Quản trị nội bộ, tài chính, khảo thí"
+            "Mở rộng kho dữ liệu dùng chung và kho dữ liệu học thuật",
+            "Triển khai trợ lý hỏi đáp tuyển sinh, hỗ trợ học tập LMS",
+            "Nâng cấp hệ thống phục vụ kiểm định chương trình đào tạo",
+            "Nâng cấp quản trị nội bộ, tài chính và khảo thí"
           ]
         },
         {
           "nam": "2029",
           "uutien": "Ưu tiên 4",
-          "ten": "AI và nhận diện",
+          "ten": "Trí tuệ nhân tạo và nhận diện",
           "muc": [
-            "Nhận diện khuôn mặt ra vào",
-            "Camera AI an ninh",
-            "AI hỗ trợ học tập, đào tạo",
-            "Cá nhân hóa lộ trình học"
+            "Quản lý ra vào bằng nhận diện khuôn mặt",
+            "Camera an ninh và giám sát thi cử thông minh",
+            "Ứng dụng AI hỗ trợ giảng dạy, điều hành và tài chính",
+            "Gợi ý, cá nhân hóa lộ trình học tập cho sinh viên"
           ]
         },
         {
           "nam": "2030",
           "uutien": "Ưu tiên 5",
-          "ten": "Dự báo, chuyên sâu",
+          "ten": "Dự báo và công nghệ chuyên sâu",
           "muc": [
-            "Chương trình đào tạo về AI",
-            "Dự báo nhu cầu đào tạo",
-            "Điểm danh QR, RFID",
-            "VR/AR tham quan, hiện vật"
+            "Đưa chương trình đào tạo về AI vào giảng dạy",
+            "Phân tích dự báo nhu cầu đào tạo và phân bổ nguồn lực",
+            "Điểm danh bằng mã QR và thẻ RFID",
+            "Ứng dụng thực tế ảo phục vụ tham quan, trưng bày hiện vật"
           ]
         }
       ]
@@ -758,16 +810,16 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giay": 0,
       "nen": {
         "kieu": "anh",
-        "anh": "assets/img/future.jpg",
+        "anh": "assets/img/green.jpg",
         "mau1": "#0b5c93",
         "mau2": "#021a33",
-        "dotoi": 93,
+        "dotoi": 91,
         "vitri": "giua",
         "chuyendong": true
       },
       "ghichu": "",
-      "nhan": "Mục tiêu đến 2030",
-      "tieude": "Quản trị số dựa trên *dữ liệu*",
+      "nhan": "Mục tiêu đến năm 2030",
+      "tieude": "Quản trị đại học *dựa trên dữ liệu*",
       "nhom": "muctieu",
       "toida": 8,
       "hienphanhe": true
@@ -789,15 +841,15 @@ insert into public.noidung (id, data) values (1, $noidung${
         "chuyendong": true
       },
       "ghichu": "",
-      "nhan": "Ghi nhận",
-      "tieude": "Cảm ơn các đơn vị đã *đồng hành*",
+      "nhan": "Trân trọng cảm ơn",
+      "tieude": "Sự đồng hành của *tập thể Nhà trường*",
       "ds": [
-        "Ban Giám hiệu, Đảng ủy Trường",
+        "Đảng ủy, Hội đồng trường và Ban Giám hiệu",
         "Tổ Công nghệ thông tin và Dữ liệu, Trung tâm Tin học",
         "Các phòng, ban chức năng",
-        "Các khoa, bộ môn, trung tâm",
-        "Đoàn Thanh niên, Hội Sinh viên",
-        "Đơn vị phát triển phần mềm đối tác"
+        "Các khoa, bộ môn và trung tâm trực thuộc",
+        "Đoàn Thanh niên và Hội Sinh viên Trường",
+        "Các đơn vị phối hợp phát triển phần mềm"
       ]
     },
     {
@@ -809,17 +861,17 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giay": 0,
       "nen": {
         "kieu": "anh",
-        "anh": "assets/img/flag.jpg",
+        "anh": "assets/img/saigon.jpg",
         "mau1": "#0b5c93",
         "mau2": "#021a33",
-        "dotoi": 80,
+        "dotoi": 82,
         "vitri": "giua",
         "chuyendong": true
       },
       "ghichu": "",
       "tieude1": "Cùng xây dựng",
       "tieude2": "trường đại học số",
-      "phude": "Hướng tới 70 năm thành lập Trường (1957–2027) và mục tiêu 2030.",
+      "phude": "Hướng tới kỷ niệm 70 năm thành lập Trường (1957–2027) và mục tiêu chuyển đổi số đến năm 2030.",
       "hienlogo70": true,
       "hienqr": true
     }
@@ -831,23 +883,23 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "32",
       "donvi": "",
       "ten": "hệ thống số đang vận hành",
-      "ghichu": "Báo cáo tiến độ T9/2025"
+      "ghichu": "Tổng hợp báo cáo tháng 9/2025"
     },
     {
       "nhom": "ketqua",
       "thutu": 2,
       "giatri": "120+",
       "donvi": "",
-      "ten": "hạng mục CNTT được triển khai",
-      "ghichu": "2022–2025"
+      "ten": "hạng mục CNTT đã triển khai",
+      "ghichu": "Giai đoạn 2022–2025"
     },
     {
       "nhom": "ketqua",
       "thutu": 3,
       "giatri": "70",
       "donvi": "",
-      "ten": "website đơn vị trên hạ tầng của Trường",
-      "ghichu": ""
+      "ten": "website đơn vị trên hạ tầng Trường",
+      "ghichu": "Quản lý và bảo trì tập trung"
     },
     {
       "nhom": "ketqua",
@@ -862,8 +914,8 @@ insert into public.noidung (id, data) values (1, $noidung${
       "thutu": 5,
       "giatri": "11.768",
       "donvi": "",
-      "ten": "môn học được mở trên LMS",
-      "ghichu": "2021–2022 đến 9/2024"
+      "ten": "lớp học phần mở trên LMS",
+      "ghichu": "Từ 2021–2022 đến 9/2024"
     },
     {
       "nhom": "ketqua",
@@ -871,30 +923,30 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "40.274",
       "donvi": "",
       "ten": "lượt sinh viên học trên LMS",
-      "ghichu": "2021–2022 đến 9/2024"
+      "ghichu": "Từ 2021–2022 đến 9/2024"
     },
     {
       "nhom": "ketqua",
       "thutu": 7,
       "giatri": "18",
       "donvi": "",
-      "ten": "quy trình nghiệp vụ được số hóa",
-      "ghichu": "Đề án CĐS 2026–2030"
+      "ten": "quy trình nghiệp vụ cốt lõi đã số hóa",
+      "ghichu": "Tổng kết Đề án 2021–2025"
     },
     {
       "nhom": "ketqua",
       "thutu": 8,
       "giatri": "610",
       "donvi": "",
-      "ten": "người góp ý cho giai đoạn mới",
-      "ghichu": "429 sinh viên, 181 giảng viên/nghiên cứu viên"
+      "ten": "lượt góp ý cho Đề án mới",
+      "ghichu": "429 sinh viên, 181 giảng viên và nghiên cứu viên"
     },
     {
       "nhom": "muctieu",
       "thutu": 1,
       "giatri": "60",
       "donvi": "",
-      "ten": "KPI có đơn vị chịu trách nhiệm",
+      "ten": "chỉ số KPI có đơn vị phụ trách",
       "ghichu": "Chuẩn hóa trong từ điển KPI"
     },
     {
@@ -903,7 +955,7 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "25",
       "donvi": "",
       "ten": "quy trình có cam kết thời gian xử lý",
-      "ghichu": "Đo trạng thái xử lý theo SLA"
+      "ghichu": "Theo dõi trạng thái xử lý trực tuyến"
     },
     {
       "nhom": "muctieu",
@@ -911,15 +963,15 @@ insert into public.noidung (id, data) values (1, $noidung${
       "giatri": "25",
       "donvi": "",
       "ten": "tập dữ liệu ưu tiên dùng chung",
-      "ghichu": "Có chủ dữ liệu và quy tắc kiểm tra"
+      "ghichu": "Xác định rõ chủ dữ liệu và chuẩn kiểm tra"
     },
     {
       "nhom": "muctieu",
       "thutu": 4,
       "giatri": "80",
       "donvi": "%",
-      "ten": "báo cáo lấy trực tiếp từ hệ thống",
-      "ghichu": "Hoặc từ kho dữ liệu dùng chung"
+      "ten": "báo cáo định kỳ lấy từ hệ thống",
+      "ghichu": "Trích xuất từ phần mềm và kho dữ liệu"
     }
   ]
 }$noidung$::jsonb)

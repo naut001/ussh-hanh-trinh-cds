@@ -117,6 +117,14 @@
     if (t.nhan) pad.appendChild(el('span', 'kick a', t.nhan));
     if (t.tieude) pad.appendChild(rich('h2', 'a d1', t.tieude));
   }
+  function nguon(pad, chiTiet) {
+    const f = el('div', 'nguon a d4');
+    f.append(
+      el('span', null, chiTiet || 'Nguồn: Đề án Chuyển đổi số 2021–2025 & 2026–2030'),
+      el('span', null, '© Trường ĐH KHXH&NV, ĐHQG-HCM')
+    );
+    pad.appendChild(f);
+  }
 
   R.chiso = (t, pad) => {
     head(t, pad);
@@ -150,12 +158,15 @@
         ['An toàn, an ninh mạng', 2], ['Tính toán và lưu trữ', 2]
       ];
       const s = el('div', 'subs a d4');
-      const lab = el('em', null, '144 hạng mục · 4 lớp · 23 nhóm:');
+      const lab = el('em', null, '144 hạng mục · 4 lớp kiến trúc · 23 nhóm:');
       lab.style.cssText = 'border:0;background:none;font-weight:800;color:var(--gold)';
       s.appendChild(lab);
       SUBS.forEach(([n, k]) => { const e = el('em', null, n); e.appendChild(el('b', null, k)); s.appendChild(e); });
       pad.appendChild(s);
     }
+    nguon(pad, t.nhom === 'muctieu'
+      ? 'Nguồn: Quyết định 1094/QĐ-XHNV-TCCB-PC (03/06/2026) · Đề án CĐS 2026–2030'
+      : 'Nguồn: Tổ CNTT&DL, Đề án CĐS 2021–2025 & Khảo sát Đề án 2026–2030');
   };
 
   R.hethong = (t, pad) => {
@@ -173,6 +184,21 @@
     });
     pad.appendChild(g);
     if (t.chuthich) pad.appendChild(el('p', 'note a d3', t.chuthich));
+    nguon(pad, 'Nguồn: Tổng hợp danh mục hệ thống vận hành · Tổ CNTT&DL');
+  };
+
+  R.sukien = (t, pad) => {
+    head(t, pad);
+    const g = el('div', 'ev');
+    (t.ds || []).forEach((x, k) => {
+      const c = el('div', 'evc' + delay(1 + Math.floor(k / 2)));
+      if (x.thoigian) c.appendChild(el('div', 'tg', x.thoigian));
+      c.appendChild(el('div', 'td', x.ten));
+      if (x.donvi) c.appendChild(el('div', 'dv', x.donvi));
+      g.appendChild(c);
+    });
+    pad.appendChild(g);
+    nguon(pad, 'Nguồn: Cổng thông tin điện tử hcmussh.edu.vn');
   };
 
   R.kehoach = (t, pad) => {
@@ -189,6 +215,7 @@
     });
     g.style.setProperty('--cot', Math.max(1, Math.min(5, (t.cot || []).length)));
     pad.appendChild(g);
+    nguon(pad, 'Nguồn: Quyết định 1094/QĐ-XHNV-TCCB-PC (03/06/2026) · Lộ trình Đề án CĐS 2026–2030');
   };
 
   R.truocsau = (t, pad) => {
@@ -203,6 +230,7 @@
       g.appendChild(row);
     });
     pad.appendChild(g);
+    nguon(pad, 'Nguồn: Tổ CNTT&DL · Tổng hợp chuyển đổi quy trình');
   };
 
   R.tiengnoi = (t, pad) => {

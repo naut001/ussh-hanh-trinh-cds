@@ -53,16 +53,26 @@ h2{font-size:58px;font-weight:900;line-height:1.08;letter-spacing:-.01em;margin-
 .card p{font-size:21px;line-height:1.35;margin-top:14px;font-weight:600}
 .card span{display:block;font-size:15px;color:var(--soft);margin-top:10px}
 .empty{font-size:24px;color:var(--soft);margin-top:40px}
-/* systems */
-.sys{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
-.grp{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:20px 22px;border-top:5px solid var(--c)}
-.grp h3{font-size:22px;font-weight:900;color:#fff;display:flex;justify-content:space-between}
-.grp h3 span{color:var(--c);font-size:22px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chips em{font-style:normal;font-size:16px;background:rgba(255,255,255,.1);padding:6px 11px;border-radius:20px}
-.note{font-size:21px;color:var(--soft);margin-top:24px}
+/* systems — bố cục danh mục trang trọng, rõ nét (tránh kiểu thẻ màu mè) */
+.sys{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 20px;margin-top:18px}
+.grp{background:rgba(4,24,48,.48);border:1px solid rgba(255,255,255,.13);border-top:3px solid var(--c);border-radius:8px;padding:12px 16px}
+.grp h3{font-size:17px;font-weight:800;color:#fff;display:flex;justify-content:space-between;align-items:baseline;padding-bottom:7px;border-bottom:1px solid rgba(255,255,255,.12);letter-spacing:.01em}
+.grp h3 span{color:var(--c);font-size:16.5px;font-variant-numeric:tabular-nums;font-weight:800}
+.chips{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.chips em{font-style:normal;font-size:15px;line-height:1.28;color:rgba(255,255,255,.9);padding-left:13px;position:relative;background:none;border-radius:0}
+.chips em:before{content:"";position:absolute;left:0;top:7px;width:5px;height:5px;border-radius:1px;background:var(--c);opacity:.85}
+.note{font-size:17px;color:var(--soft);margin-top:12px}
+/* hội thảo, tọa đàm */
+.ev{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 22px;margin-top:22px}
+.evc{background:rgba(4,24,48,.58);border:1px solid rgba(255,255,255,.14);border-left:3px solid var(--gold);border-radius:8px;padding:14px 18px}
+.evc .tg{font-size:14px;font-weight:800;letter-spacing:.06em;color:var(--gold);text-transform:uppercase}
+.evc .td{font-size:18.5px;font-weight:700;line-height:1.32;color:#fff;margin-top:4px}
+.evc .dv{font-size:14.5px;line-height:1.38;color:var(--soft);margin-top:5px}
+/* bản quyền & nguồn dữ liệu trên biểu đồ và chân trang */
+.nguon{margin-top:12px;padding-top:9px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:rgba(255,255,255,.58);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+#banquyen{position:absolute;left:96px;right:96px;bottom:10px;z-index:18;font-size:12.5px;color:rgba(255,255,255,.46);letter-spacing:.02em;pointer-events:none}
 /* plan */
-.plan{display:grid;grid-template-columns:repeat(var(--cot,5),1fr);gap:18px;margin-top:38px}
+.plan{display:grid;grid-template-columns:repeat(var(--cot,5),1fr);gap:16px;margin-top:24px}
 .pc{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:22px 20px;position:relative}
 .pc .n{font-size:44px;font-weight:900}
 .pc .t{font-size:15px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:4px}
@@ -117,8 +127,14 @@ body.mob .card p{font-size:14.5px;margin-top:8px}
 body.mob .card span{font-size:12px}
 body.mob .sys{grid-template-columns:1fr;gap:12px;margin-top:20px}
 body.mob .grp h3,body.mob .grp h3 span{font-size:18px}
-body.mob .chips em{font-size:13.5px}
+body.mob .chips em{font-size:14.5px}
 body.mob .note{font-size:15px}
+body.mob .ev{grid-template-columns:1fr;gap:12px;margin-top:18px}
+body.mob .evc{padding:14px 16px}
+body.mob .evc .td{font-size:16.5px}
+body.mob .evc .dv{font-size:13.5px}
+body.mob .nguon{font-size:12px}
+body.mob #banquyen{position:static;padding:12px 20px 84px;text-align:center;font-size:11.5px}
 body.mob .plan{grid-template-columns:1fr;gap:12px;margin-top:22px}
 body.mob .pc{padding:16px}
 body.mob .pc .n{font-size:32px}

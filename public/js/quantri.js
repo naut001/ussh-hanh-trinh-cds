@@ -20,15 +20,16 @@
   const clone = o => JSON.parse(JSON.stringify(o));
 
   const KIND = {
-    bia: 'Bìa', nam: 'Một năm', chiso: 'Chỉ số', hethong: 'Hệ thống', kehoach: 'Kế hoạch',
+    bia: 'Bìa', nam: 'Một năm', chiso: 'Chỉ số', hethong: 'Hệ thống', sukien: 'Hội thảo, tọa đàm', kehoach: 'Kế hoạch',
     truocsau: 'Trước và sau', tiengnoi: 'Tiếng nói người dùng', camon: 'Cảm ơn', ket: 'Kết thúc'
   };
   const NEN0 = { kieu: 'gradient', anh: '', mau1: '#0b5c93', mau2: '#021a33', dotoi: 85, vitri: 'giua', chuyendong: true };
   const NEW = {
-    bia: { ten: 'Bìa mới', sukien: '', tieude1: 'Tiêu đề', tieude2: 'dòng nhấn', phude: '', hienlogo: true, nen: Object.assign({}, NEN0, { kieu: 'anh', anh: 'assets/img/campus.jpg', dotoi: 80 }) },
-    nam: { ten: 'Năm mới', nam: '', nhan: '', tieude: '', sohangmuc: '', nhansohangmuc: 'hạng mục triển khai', bocuc: 'trai', cacmoc: [{ nhan: '', noidung: '' }], nen: Object.assign({}, NEN0, { kieu: 'anh', anh: 'assets/img/campus.jpg' }) },
-    chiso: { ten: 'Chỉ số', nhan: 'Kết quả', tieude: 'Những *con số*', nhom: 'ketqua', toida: 8, hienphanhe: false },
-    hethong: { ten: 'Hệ thống', nhan: 'Hệ thống số', tieude: 'Các hệ thống', chuthich: '', nhomht: [{ ten: 'Nhóm mới', mau: '#2aa3e0', ds: [] }] },
+    bia: { ten: 'Bìa mới', sukien: '', tieude1: 'Tiêu đề', tieude2: 'dòng nhấn', phude: '', hienlogo: true, nen: Object.assign({}, NEN0, { kieu: 'anh', anh: 'assets/img/saigon.jpg', dotoi: 80 }) },
+    nam: { ten: 'Năm mới', nam: '', nhan: '', tieude: '', sohangmuc: '', nhansohangmuc: 'hạng mục triển khai', bocuc: 'trai', cacmoc: [{ nhan: '', noidung: '' }], nen: Object.assign({}, NEN0, { kieu: 'anh', anh: 'assets/img/linhxuan.jpg' }) },
+    chiso: { ten: 'Chỉ số', nhan: 'Kết quả', tieude: 'Kết quả *nổi bật*', nhom: 'ketqua', toida: 8, hienphanhe: false },
+    hethong: { ten: 'Hệ thống', nhan: 'Hệ sinh thái ứng dụng', tieude: 'Các hệ thống', chuthich: '', nhomht: [{ ten: 'Nhóm mới', mau: '#3898d4', ds: [] }] },
+    sukien: { ten: 'Hội thảo, tọa đàm', nhan: 'Hội thảo, tọa đàm và tập huấn', tieude: 'Diễn đàn học thuật và *lan tỏa chuyển đổi số*', ds: [{ thoigian: '', ten: '', donvi: '' }], nen: Object.assign({}, NEN0, { kieu: 'anh', anh: 'assets/img/hoithao-cds.jpg', dotoi: 90 }) },
     kehoach: { ten: 'Kế hoạch', nhan: 'Kế hoạch', tieude: 'Kế hoạch', mota: '', cot: [{ nam: '', uutien: '', ten: '', muc: [] }] },
     truocsau: { ten: 'Trước và sau', nhan: 'Thay đổi', tieude: 'Trước và *sau*', dong: [{ viec: '', truoc: '', sau: '' }] },
     tiengnoi: { ten: 'Tiếng nói', nhan: 'Tiếng nói người dùng', tieude: '', trich: [{ noidung: '', nguoi: '' }], nen: Object.assign({}, NEN0, { kieu: 'anh', anh: 'assets/img/crowd.jpg', dotoi: 90 }) },
@@ -44,7 +45,9 @@
       ['cacmoc', 'Các mốc trong năm', 'rows', { max: 10, cls: 'c2', fields: [['nhan', 'Nhãn (vd 10/2020)'], ['noidung', 'Nội dung']], blank: { nhan: '', noidung: '' } }]],
     chiso: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }], ['nhom', 'Lấy chỉ số nhóm', 'seg', { ketqua: 'Kết quả 2020–2025', muctieu: 'Mục tiêu 2030' }], ['toida', 'Số thẻ tối đa', 'number', { min: 1, max: 12 }], ['hienphanhe', 'Hiện 144 hạng mục (23 nhóm) của Đề án', 'check']],
     hethong: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }], ['chuthich', 'Chú thích cuối trang', 'text', { full: 1 }],
-      ['nhomht', 'Nhóm hệ thống (mỗi dòng một hệ thống)', 'rows', { max: 9, fields: [['ten', 'Tên nhóm'], ['mau', 'Màu', 'color'], ['ds', 'Các hệ thống', 'lines']], blank: { ten: '', mau: '#2aa3e0', ds: [] } }]],
+      ['nhomht', 'Nhóm hệ thống (mỗi dòng một hệ thống)', 'rows', { max: 9, fields: [['ten', 'Tên nhóm'], ['mau', 'Màu', 'color'], ['ds', 'Các hệ thống', 'lines']], blank: { ten: '', mau: '#3898d4', ds: [] } }]],
+    sukien: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }],
+      ['ds', 'Danh sách hội thảo, tọa đàm (tối đa 8)', 'rows', { max: 8, cls: 'c3', fields: [['thoigian', 'Thời gian (vd 21/08/2026)'], ['ten', 'Tên hội thảo, tọa đàm'], ['donvi', 'Đơn vị tổ chức, quy mô']], blank: { thoigian: '', ten: '', donvi: '' } }]],
     kehoach: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }], ['mota', 'Mô tả', 'area', { full: 1 }],
       ['cot', 'Các cột (mỗi dòng một ý)', 'rows', { max: 6, cls: 'c3', fields: [['nam', 'Năm'], ['uutien', 'Dòng nhỏ'], ['ten', 'Tên giai đoạn'], ['muc', 'Nội dung chính', 'lines']], blank: { nam: '', uutien: '', ten: '', muc: [] } }]],
     truocsau: [['nhan', 'Nhãn nhỏ', 'text'], ['tieude', 'Tiêu đề', 'text', { tip: TIP }],
