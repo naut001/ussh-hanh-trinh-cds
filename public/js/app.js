@@ -65,7 +65,7 @@
     const a = Math.max(0, Math.min(100, Number(n.dotoi == null ? 85 : n.dotoi))) / 100;
     const shade = el('div', 'shade');
     if (n.kieu === 'anh' && safeImg(n.anh)) {
-      const bg = el('div', 'bgph');
+      const bg = el('div', 'bgph' + (n.chuyendong === false ? ' tinh' : ''));
       bg.style.backgroundImage = 'url("' + safeImg(n.anh) + '")';
       bg.style.backgroundPosition = { tren: 'center top', duoi: 'center bottom' }[n.vitri] || 'center';
       s.appendChild(bg);
@@ -554,11 +554,29 @@
     parent.postMessage({ kieu: 'xemtruoc-sansang' }, location.origin);
     return;
   }
+  // Máy yếu / không tăng tốc đồ họa: đo tốc độ khung hình vài giây đầu; dưới ~30 hình/giây thì cho ảnh nền đứng yên.
+  function giamSatMuot() {
+    if (mob || document.body.classList.contains('noanim')) return;
+    setTimeout(() => {
+      const dt = []; let truoc = 0;
+      const buoc = () => {
+        if (document.visibilityState !== 'visible') return;       // tab ẩn: bỏ đo, không kết luận
+        const t = performance.now();                              // mốc của rAF bám nhịp màn hình, không phản ánh độ trễ thật
+        if (truoc) dt.push(t - truoc);
+        truoc = t;
+        if (dt.length < 60) return requestAnimationFrame(buoc);
+        const giua = dt.slice().sort((a, b) => a - b)[dt.length >> 1];
+        if (giua > 36) document.body.classList.add('bgtinh');
+      };
+      requestAnimationFrame(buoc);
+    }, 2000);
+  }
   loadContent().then(d => {
     const h = parseInt((location.hash || '').slice(1), 10);
     cur = isNaN(h) ? 0 : h - 1;
     build(d, cur);
     if (C.tuchay && C.tuchay.bat && C.tuchay.tudong) setPlay(true);
     window.__go = go;
+    giamSatMuot();
   }, showError);
 })();

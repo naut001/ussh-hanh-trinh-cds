@@ -6,7 +6,12 @@ html,body{height:100%;background:#020f1f;overflow:hidden;font-family:"Be Vietnam
 #stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;background:var(--navy)}
 .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .6s}
 .slide.on{opacity:1;pointer-events:auto}
-.bgph{position:absolute;inset:0;background-size:cover;background-position:center}
+/* Ảnh nền: phủ dư 5% mỗi cạnh rồi chỉ TRƯỢT (không đổi kích thước) nên không phải vẽ lại ảnh,
+   và mép ảnh không bao giờ chạm mép khung (trượt ≤ ~2%) → không chớp viền. */
+.bgph{position:absolute;inset:-5%;background-size:cover;background-position:center;transform:translate3d(0,0,0)}
+.slide.on .bgph{animation:troi 22s ease-in-out infinite alternate;will-change:transform}
+@keyframes troi{from{transform:translate3d(-1.6%,-1%,0)}to{transform:translate3d(1.6%,1%,0)}}
+body.bgtinh .bgph,body.noanim .bgph,.bgph.tinh,body.mob .bgph{animation:none!important;will-change:auto}
 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,24,48,.94) 0%,rgba(2,30,60,.82) 45%,rgba(2,30,60,.35) 100%)}
 .shade.full{background:radial-gradient(1200px 700px at 80% 10%,#0b5c93 0%,#04294a 55%,#021a33 100%)}
 .pad{position:absolute;left:96px;right:96px;top:90px;bottom:110px}
