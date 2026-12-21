@@ -41,6 +41,18 @@ function napSB(cauhinh) {
   const web = 'http://127.0.0.1:' + WEB;
   const ch = { supabaseUrl: 'http://127.0.0.1:' + SBP, supabaseKey: 'gia-lap' };
 
+  console.log('Dữ liệu ban đầu');
+  await thu('khối $noidung$ trong supabase.sql là JSON hợp lệ, có trang và chỉ số', async () => {
+    const m = /\$noidung\$([\s\S]*?)\$noidung\$/.exec(fs.readFileSync(path.join(GOC, 'supabase.sql'), 'utf8'));
+    assert.ok(m, 'không thấy khối $noidung$');
+    const d = JSON.parse(m[1]);
+    assert.ok(Array.isArray(d.trang) && d.trang.length > 0 && Array.isArray(d.chiso));
+  });
+  await thu('cauhinh.js trong repo để trống (khóa chỉ nằm trong GitHub Secrets / .env)', async () => {
+    const s = fs.readFileSync(path.join(GOC, 'public/js/cauhinh.js'), 'utf8');
+    assert.match(s, /supabaseUrl: ''/); assert.match(s, /supabaseKey: ''/);
+  });
+
   console.log('Máy chủ web tĩnh');
   await thu('phục vụ index.html và quantri.html', async () => {
     for (const f of ['/', '/quantri.html']) assert.strictEqual((await fetch(web + f)).status, 200, f);

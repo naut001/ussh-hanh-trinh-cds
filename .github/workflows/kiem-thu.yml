@@ -18,8 +18,6 @@ jobs:
           node-version: 22
       - name: Kiểm tra cú pháp JS
         run: for f in public/js/*.js public/vendor/*.js tools/*.js tests/*.js; do node --check "$f"; done
-      - name: Kiểm tra dữ liệu ban đầu trong supabase.sql là JSON hợp lệ
-        run: node -e "JSON.parse(/\$noidung\$([\s\S]*?)\$noidung\$/.exec(require('fs').readFileSync('supabase.sql','utf8'))[1])"
       - name: Không để khóa nào trong mã nguồn
         run: |
           # Khóa chỉ nằm trong GitHub Secrets; cauhinh.js trong repo phải để trống
@@ -27,5 +25,5 @@ jobs:
             echo "::error::Có khóa Supabase trong mã nguồn. Hãy xóa và dùng GitHub Secrets."; exit 1
           fi
           grep -qE "supabaseKey: ''" public/js/cauhinh.js || { echo "::error::public/js/cauhinh.js phải để trống supabaseKey"; exit 1; }
-      - name: Thử đăng nhập, đọc, lưu qua Supabase giả lập
+      - name: Kiểm thử (dữ liệu ban đầu, web tĩnh, đăng nhập, đọc, lưu qua Supabase giả lập)
         run: node tests/kiem-thu.js

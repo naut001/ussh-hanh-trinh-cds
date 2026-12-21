@@ -49,7 +49,7 @@
 ```bash
 npm start          # http://127.0.0.1:3000 + Supabase GIẢ LẬP ở 127.0.0.1:54321 (in email + mật khẩu thử); tự thay cauhinh.js khi phục vụ, KHÔNG cần sửa file
 npm run xem-that   # http://127.0.0.1:3000 dùng Supabase thật, đọc SUPABASE_URL/SUPABASE_KEY từ .env
-npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (12 kiểm thử)
+npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (14 kiểm thử)
 psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền của supabase.sql trên PostgreSQL thật
 ```
 - **Người viết commit:** `Nguyen Minh Tuan <minhtuan@hcmussh.edu.vn>`. Thông điệp commit viết bằng tiếng Việt.
