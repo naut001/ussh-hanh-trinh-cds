@@ -43,9 +43,13 @@
     String(text || '').split('\n').forEach((l, i) => { if (i) e.appendChild(document.createElement('br')); e.appendChild(document.createTextNode(l)); });
     return e;
   };
+  const SB = window.CDS_SB && window.CDS_SB.bat ? window.CDS_SB : null;
   const safeImg = u => {
     u = String(u || '');
-    return /^(assets\/img|uploads)\/[\w\-.]+\.(jpe?g|png|webp)$/i.test(u) ? u : '';
+    if (/^(assets\/img|uploads)\/[\w\-.]+\.(jpe?g|png|webp)$/i.test(u)) return u;
+    // Ảnh trong Supabase Storage: chỉ nhận đúng thư mục ảnh công khai của dự án đã cấu hình.
+    if (SB && u.startsWith(SB.anhPublic) && /^[\w\-.%]+\.(jpe?g|png|webp)$/i.test(u.slice(SB.anhPublic.length))) return u;
+    return '';
   };
   const hex = (v, d) => /^#[0-9a-f]{6}$/i.test(String(v || '')) ? v : d;
   const rgba = (h, a) => {
@@ -248,7 +252,7 @@
     if (C.tieudetab && !PREVIEW) document.title = C.tieudetab;
     document.body.classList.toggle('noanim', C.hieuung === false);
     document.getElementById('pg').classList.toggle('an', C.sotrang === false);
-    document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW || staticMode;
+    document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW || (staticMode && !SB);
     document.getElementById('bPlay').hidden = !(C.tuchay && C.tuchay.bat);
     document.getElementById('bNotes').hidden = !(C.ghichu && C.ghichu.bat);
   }
@@ -454,6 +458,9 @@
   // Có máy chủ: đọc qua API. Bản tĩnh (GitHub Pages, Live Server): đọc file, ẩn nút quản trị.
   let staticMode = false;
   async function loadContent() {
+    if (SB) {
+      try { return await SB.docNoiDung(); } catch (e) { console.error(e); /* dùng bản trong data/noidung.json */ }
+    }
     for (const url of ['api/noidung', 'data/noidung.json', '../data/noidung.json']) {
       try {
         const r = await fetch(url, { cache: 'no-store' });

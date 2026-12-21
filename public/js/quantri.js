@@ -54,7 +54,15 @@
   };
 
   // ---------------------------------------------------------------- API
+  const SB = window.CDS_SB && window.CDS_SB.bat ? window.CDS_SB : null;
   async function call(method, url, body, raw) {
+    if (SB) {
+      try { return await SB.call(method, url, body, raw); }
+      catch (err) {
+        if (err.status === 401 && url !== 'api/dangnhap' && url !== 'api/toi') { showLogin(); }
+        throw err;
+      }
+    }
     const opt = { method, credentials: 'same-origin', headers: { 'X-Requested-With': 'ussh-cds' } };
     if (raw) { opt.body = raw; opt.headers['Content-Type'] = raw.type || 'application/octet-stream'; }
     else if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers['Content-Type'] = 'application/json'; }
@@ -93,6 +101,14 @@
   addEventListener('beforeunload', e => { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------------------------------------------------------------- đăng nhập
+  if (SB) {
+    const ip = $('#fLogin [name=tendangnhap]');
+    ip.type = 'email'; ip.autocomplete = 'username';
+    ip.parentNode.firstChild.textContent = 'Email';
+    const nk = $('#nkTbl thead tr th:nth-child(3)'); if (nk) nk.hidden = true;
+  } else if (window.CDS_SB && window.CDS_SB.loi) {
+    setTimeout(() => toast(window.CDS_SB.loi, true), 300);
+  }
   function showLogin() {
     me = null;
     $('#vApp').hidden = true;
@@ -141,6 +157,7 @@
     $('#meRole').textContent = ROLE[me.vaitro];
     $('#meRole').className = 'badge' + (me.vaitro === 'quantri' ? '' : ' b2');
     document.querySelectorAll('.tabs .adm').forEach(b => { b.hidden = me.vaitro !== 'quantri'; });
+    if (SB) $('.tabs [data-tab=tk]').hidden = true; // chỉ một tài khoản, quản lý trong Supabase
     const [d, a] = await Promise.all([call('GET', 'api/noidung'), call('GET', 'api/anh')]);
     D = d;
     D.trang = D.trang || []; D.chiso = D.chiso || []; D.caidat = D.caidat || {};
@@ -509,7 +526,7 @@
     tb.innerHTML = '';
     try {
       (await call('GET', 'api/nhatky')).nhatky.forEach(r => tb.append(el('tr', {},
-        el('td', { text: new Date(r.luc).toLocaleString('vi-VN') }), el('td', { text: r.nguoi }), el('td', { text: r.ip || '' }), el('td', { text: r.viec }))));
+        el('td', { text: new Date(r.luc).toLocaleString('vi-VN') }), el('td', { text: r.nguoi }), SB ? null : el('td', { text: r.ip || '' }), el('td', { text: r.viec }))));
     } catch (err) { toast(err.message, true); }
   }
 

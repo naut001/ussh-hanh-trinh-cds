@@ -1,8 +1,7 @@
 name: Đưa trang chiếu lên GitHub Pages
 
-# Bản trên Pages là bản CHỈ XEM: không có máy chủ, không đăng nhập, không sửa nội dung.
-# Nội dung lấy từ data/noidung.json trong repo. Sửa nội dung ở trang quản trị (máy có chạy server.js),
-# rồi commit file data/noidung.json và đẩy lên: Pages tự cập nhật.
+# Nếu public/js/cauhinh.js đã điền Supabase: trang chiếu và trang quản trị đọc, ghi thẳng vào Supabase.
+# Nếu chưa: bản CHỈ XEM, nội dung lấy từ data/noidung.json, không có trang quản trị.
 
 on:
   push:
@@ -24,16 +23,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Dựng bản tĩnh (bỏ trang quản trị và ảnh tải lên)
+      - name: Dựng bản tĩnh
         run: |
           mkdir -p _site/data
           cp -r public/. _site/
-          rm -f _site/quantri.html _site/js/quantri.js _site/css/quantri.css
           rm -rf _site/uploads
           cp data/noidung.json _site/data/noidung.json
+          SB=$(grep -oE "https://[a-z0-9-]+\.supabase\.(co|in)" public/js/cauhinh.js | head -1 || true)
+          if [ -n "$SB" ]; then
+            echo "Dùng Supabase: $SB (có trang quản trị)"
+            CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $SB; font-src 'self'; connect-src 'self' $SB; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+          else
+            echo "Chưa cấu hình Supabase: bản chỉ xem, bỏ trang quản trị"
+            rm -f _site/quantri.html _site/js/quantri.js _site/css/quantri.css
+            CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+          fi
+          for f in _site/*.html; do
+            sed -i "s|<meta charset=\"utf-8\">|<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"$CSP\">\n<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">|" "$f"
+          done
           printf 'User-agent: *\nDisallow: /\n' > _site/robots.txt
           touch _site/.nojekyll
-          echo "Các file đưa lên:" && find _site -type f | sort
+          grep -c "Content-Security-Policy" _site/*.html
+          find _site -type f | sort
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

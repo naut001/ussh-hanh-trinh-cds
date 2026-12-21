@@ -149,12 +149,23 @@ Dự án dùng tài liệu nội bộ của Trường: để repo GitHub ở ch�
 - Theo dõi 143 hạng mục Đề án 2026–2030 theo mốc công việc.
 - Chuyển dữ liệu sang PostgreSQL khi nhiều đơn vị cùng cập nhật.
 
-## Bản chỉ xem trên GitHub Pages
+## Hai cách lưu dữ liệu
 
-Workflow `.github/workflows/pages.yml` tự dựng bản tĩnh mỗi khi `public/` hoặc `data/noidung.json` thay đổi trên nhánh `main`.
+| | Supabase (khuyên dùng khi chạy online) | Máy chủ Trường (`server.js`) |
+|---|---|---|
+| Bật bằng | Điền `public/js/cauhinh.js` | Để trống `cauhinh.js` |
+| Tài khoản | **Một** tài khoản duy nhất trên Supabase, dùng chung mọi máy | Tạo bằng `npm run tao-admin` trên máy chủ |
+| Dữ liệu | Bảng `noidung`, `noidung_lichsu`, `nhatky`; ảnh trong Storage | Thư mục `data/`, `public/uploads/` |
+| Chạy trên GitHub Pages | Có, kể cả trang quản trị | Chỉ bản xem |
 
-- Bản này **chỉ để xem**: không có máy chủ nên không đăng nhập và không sửa được; nút ⚙ tự ẩn, và `quantri.html` cùng ảnh tải lên không được đưa lên.
-- Nội dung lấy từ `data/noidung.json` trong repo. Muốn cập nhật: sửa ở trang quản trị (máy chạy `server.js`), commit file `data/noidung.json`, đẩy lên, rồi chờ khoảng 1 phút.
+Hướng dẫn cài Supabase từng bước: [`supabase/HUONG-DAN.md`](supabase/HUONG-DAN.md).
+
+## GitHub Pages
+
+Workflow `.github/workflows/pages.yml` tự dựng trang mỗi khi `public/` hoặc `data/noidung.json` thay đổi trên nhánh `main`.
+
+- Đã điền Supabase trong `cauhinh.js`: có cả trang chiếu và trang quản trị (`…/quantri.html`); dữ liệu đọc, ghi ở Supabase.
+- Chưa điền: bản **chỉ xem**, nút ⚙ tự ẩn, không đưa trang quản trị lên.
 - Bật lần đầu: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-- GitHub Pages của repo riêng tư cần gói trả phí (Pro, Team hoặc Enterprise). Với gói miễn phí, chỉ repo công khai mới dùng được Pages.
-- Trang Pages là **công khai** với bất kỳ ai có đường link, kể cả khi repo riêng tư (trừ gói Enterprise có tùy chọn giới hạn truy cập). Không đưa nội dung nội bộ chưa được phép công bố vào `data/noidung.json`.
+- GitHub Pages của repo riêng tư cần gói trả phí (Pro, Team hoặc Enterprise); gói miễn phí chỉ dùng Pages cho repo công khai.
+- Trang Pages **công khai** với ai có đường link (trừ gói Enterprise có tùy chọn giới hạn). Không đưa nội dung chưa được phép công bố lên.
