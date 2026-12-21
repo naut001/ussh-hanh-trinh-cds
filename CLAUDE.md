@@ -21,34 +21,35 @@
 
 ## Kiến trúc
 - **Trang tĩnh:** `public/index.html` (trình chiếu) và `public/quantri.html` (quản trị). Viết bằng JS thuần, không có bước build, không dùng thư viện ngoài (trừ `vendor/qrcode.js`).
-- **Nội dung:** nằm trong một JSON `{phienban:3, capnhat, caidat, trang[], chiso[]}`. Bản gốc ở `data/noidung.json`.
-- **Nguồn dữ liệu:** do `public/js/cauhinh.js` quyết định.
-  - **Có `supabaseUrl` và `supabaseKey`:** dùng **Supabase**. Lớp nối nằm ở `public/js/supabase.js`, gọi thẳng REST (`auth/v1`, `rest/v1`, `storage/v1`), không dùng supabase-js. Nó ánh xạ các lời gọi `api/...` cũ sang Supabase, nên `quantri.js` chỉ có một hàm `call()`.
-  - **Để trống:** dùng **`server.js`** (Node ≥ 18, không phụ thuộc thư viện): scrypt, phiên ký HMAC, chống CSRF, CSP chặt, giới hạn tần suất, giới hạn IP; dữ liệu trong `data/`.
+- **Nội dung:** nằm trong một JSON `{phienban:3, capnhat, caidat, trang[], chiso[]}`, lưu ở bảng `noidung` trên Supabase. `data/noidung.json` chỉ là bản mẫu cho Supabase giả lập.
+- **Chỉ dùng Supabase (từ v6.0.0, 21/12/2026):** người dùng đã quyết định **bỏ hẳn máy chủ Node** (`server.js`, `lib/`, `tools/tao-admin.js`, `tests/baomat.test.js`, systemd/proxy/sao lưu). Đừng thêm lại máy chủ hay API riêng. Máy chủ web chỉ phục vụ file tĩnh trong `public/` và gắn tên miền.
+  - `public/js/cauhinh.js`: `supabaseUrl` + `supabaseKey` (Publishable key). Để trống thì trang chiếu và trang quản trị báo "Chưa cấu hình Supabase".
+  - `public/js/supabase.js`: gọi thẳng REST (`auth/v1`, `rest/v1`, `storage/v1`), không dùng supabase-js. Nó ánh xạ các lời gọi `api/...` sang Supabase, nên `quantri.js` chỉ có một hàm `call()`.
+  - Trang chiếu không có dữ liệu dự phòng: Supabase lỗi thì hiện màn "Chưa tải được nội dung" và nút Tải lại.
+  - Trang quản trị: một tài khoản, không còn thẻ Tài khoản, không còn quyền Biên tập, không bắt đổi mật khẩu lần đầu.
 - **`supabase.sql`:** cài đặt toàn bộ Supabase, chạy lại được nhiều lần.
   - Các bảng: `quantri` (email được quyền), `noidung` (đúng 1 dòng), `noidung_lichsu` (50 bản), `nhatky`.
   - Hàm `la_quantri()`, `luu_phan(phan, giatri)`, `ghi_nhatky(viec)`.
   - Bucket `anh` (công khai, ≤ 5 MB, JPG/PNG/WEBP).
   - Quyền: `anon` chỉ đọc được bảng `noidung`; mọi thao tác ghi đều phải qua `luu_phan` (security definer, có kiểm tra email trong `quantri`).
 - **Bảo mật phía trình duyệt:**
-  - Ảnh chỉ nhận `assets/img/`, `uploads/` hoặc đúng thư mục ảnh công khai của Supabase (hàm `safeImg` trong `app.js`).
+  - Ảnh chỉ nhận `assets/img/` hoặc đúng thư mục ảnh công khai của Supabase (hàm `safeImg` trong `app.js`).
   - Mọi nội dung hiển thị bằng `textContent`.
   - `supabase.js` từ chối chạy nếu khóa là secret/service_role.
 - **CSP:**
-  - `lib/security.js` tự đọc địa chỉ Supabase trong `cauhinh.js` để thêm vào `connect-src` và `img-src`.
-  - Trên GitHub Pages, workflow chèn thẻ `<meta>` CSP vào HTML.
+  - GitHub Pages: workflow `pages.yml` đọc địa chỉ Supabase trong `cauhinh.js` rồi chèn thẻ `<meta>` CSP vào HTML.
+  - Máy chủ Trường: `deploy/nginx-ussh-cds.conf` hoặc `deploy/web.config` (IIS) đặt header CSP; người dùng thay `TEN-MIEN` và `XXXX.supabase.co`.
 - **GitHub Actions:**
-  - `kiem-thu.yml`: chạy `npm test` trên Node 18, 20 và 22.
-  - `pages.yml`: dựng bản cho Pages. Có Supabase thì gồm cả trang quản trị; không có thì là bản chỉ xem.
+  - `kiem-thu.yml`: kiểm tra cú pháp JS, JSON mẫu, chặn lộ secret key, chạy `npm test`.
+  - `pages.yml`: đưa `public/` lên Pages.
 
 ## Lệnh
 ```bash
-npm start                 # http://127.0.0.1:3000 (server từ chối chạy bằng root, trừ khi đặt ALLOW_ROOT=1)
-npm test                  # 72 kiểm thử bảo mật của server.js, phải đạt hết
-npm run gia-lap-supabase  # Supabase giả lập ở 127.0.0.1:54321 (in ra email + mật khẩu thử)
+npm start          # http://127.0.0.1:3000 + Supabase GIẢ LẬP ở 127.0.0.1:54321 (in email + mật khẩu thử); tự thay cauhinh.js khi phục vụ, KHÔNG cần sửa file
+npm run xem-that   # http://127.0.0.1:3000 dùng Supabase thật theo cauhinh.js
+npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (12 kiểm thử)
 psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền của supabase.sql trên PostgreSQL thật
 ```
-- **Thử giao diện với Supabase giả lập:** tạm điền `supabaseUrl: 'http://127.0.0.1:54321', supabaseKey: 'gia-lap'` vào `cauhinh.js`. Nhớ **trả về như cũ trước khi commit**.
 - **Người viết commit:** `Nguyen Minh Tuan <minhtuan@hcmussh.edu.vn>`. Thông điệp commit viết bằng tiếng Việt.
 
 ## Trạng thái (21/12/2026)
@@ -56,17 +57,17 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 - Repo riêng tư https://github.com/naut001/ussh-hanh-trinh-cds, nhánh `main`.
 - Có 15 trang chiếu cấu hình được: nền, bố cục, bật/tắt từng trang; QR, tự chạy, ghi chú người nói, cửa sổ người trình bày.
 - Trang quản trị có xem trước trực tiếp.
-- Hỗ trợ Supabase.
-- Hướng dẫn gộp hết vào `README.md`.
+- Chỉ dùng Supabase; đã bỏ máy chủ Node (v6.0.0).
+- Hướng dẫn gộp hết vào `README.md` (gồm cả triển khai nginx/IIS và tên miền).
 
 **Đang chờ người dùng:**
-1. **Tạo dự án Supabase.** Người dùng làm theo `README.md` mục 2, rồi gửi **Project URL** và **Publishable key**. Có hai giá trị này thì điền vào `public/js/cauhinh.js`, commit và push.
+1. **Cấu hình Supabase.** Người dùng đã tạo dự án nhưng chưa cấu hình. Làm theo `README.md` mục 2, rồi gửi **Project URL** và **Publishable key**. Có hai giá trị này thì điền vào `public/js/cauhinh.js`, commit và push.
    - Đừng bao giờ yêu cầu hay nhận mật khẩu, secret key hoặc service_role.
    - Email quản trị mặc định trong `supabase.sql` là `minhtuan@hcmussh.edu.vn`.
 2. **Bật GitHub Pages:** Settings → Pages → Source: GitHub Actions.
    - Repo riêng tư cần gói GitHub trả phí; gói miễn phí thì phải chuyển repo sang công khai.
    - Đã cảnh báo người dùng: nội dung là tài liệu nội bộ, nên xin ý kiến trước khi công khai.
-3. Đã hỏi người dùng có muốn **bỏ hẳn chế độ `server.js`** (cùng `lib/`, `deploy/`, `tools/`, `tests/baomat.test.js`) để chỉ dùng Supabase không. Chưa có trả lời.
+3. **Tên miền:** chưa có. Người dùng muốn đặt trang ở **cả GitHub Pages và máy chủ Trường**. Khi có tên miền thì điền vào `deploy/` và hướng dẫn trỏ DNS (README mục 3).
 4. Tag `v4.0.0` chưa đẩy được, vì proxy của phiên trước chặn đẩy tag.
 
 **Có thể làm tiếp:**
@@ -87,4 +88,4 @@ psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền c�
 - Trong `D:\DB` (máy `pc-00`):
   - Không mở thư mục cá nhân, bảng điểm, danh sách sinh viên/cán bộ, file mật khẩu, dữ liệu chấm công.
   - Không sửa, không xóa file.
-- Không commit `data/taikhoan.json`, `data/.secret`, `data/nhatky.json`, `data/saoluu/`, ảnh trong `public/uploads/` hay file `.env`. `.gitignore` đã chặn các file này.
+- Không commit secret key / service_role của Supabase, mật khẩu hay file `.env`.

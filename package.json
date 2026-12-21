@@ -1,15 +1,11 @@
 {
   "name": "ussh-hanh-trinh-cds",
-  "version": "5.0.0",
+  "version": "6.0.0",
   "private": true,
-  "description": "Trang trình chiếu Hành trình chuyển đổi số USSH 2020–2030, có trang quản trị đăng nhập",
-  "engines": {
-    "node": ">=18"
-  },
+  "description": "Trang trình chiếu Hành trình chuyển đổi số USSH 2020–2030: trang tĩnh, dữ liệu trên Supabase",
   "scripts": {
-    "start": "node server.js",
-    "tao-admin": "node tools/tao-admin.js",
-    "test": "node tests/baomat.test.js",
-    "gia-lap-supabase": "node tests/supabase-gia-lap.js"
+    "start": "node tools/xem-thu.js",
+    "xem-that": "node tools/xem-thu.js --that",
+    "test": "node tests/kiem-thu.js"
   }
 }

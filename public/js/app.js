@@ -1,6 +1,6 @@
 /* Hành trình chuyển đổi số USSH: trang trình chiếu dựng hoàn toàn từ cấu hình.
  *
- * Nguồn dữ liệu (theo thứ tự): GET api/noidung → ../data/noidung.json → data/noidung.json
+ * Nguồn dữ liệu: chỉ Supabase (bảng noidung), cấu hình trong js/cauhinh.js.
  * Chế độ đặc biệt:
  *   ?xemtruoc=1   khung xem trước trong trang quản trị (nhận dữ liệu qua postMessage)
  *   ?nguoinoi=1   cửa sổ người trình bày (ghi chú, giờ, trang sau), đồng bộ qua BroadcastChannel
@@ -46,7 +46,7 @@
   const SB = window.CDS_SB && window.CDS_SB.bat ? window.CDS_SB : null;
   const safeImg = u => {
     u = String(u || '');
-    if (/^(assets\/img|uploads)\/[\w\-.]+\.(jpe?g|png|webp)$/i.test(u)) return u;
+    if (/^assets\/img\/[\w\-.]+\.(jpe?g|png|webp)$/i.test(u)) return u;
     // Ảnh trong Supabase Storage: chỉ nhận đúng thư mục ảnh công khai của dự án đã cấu hình.
     if (SB && u.startsWith(SB.anhPublic) && /^[\w\-.%]+\.(jpe?g|png|webp)$/i.test(u.slice(SB.anhPublic.length))) return u;
     return '';
@@ -252,7 +252,7 @@
     if (C.tieudetab && !PREVIEW) document.title = C.tieudetab;
     document.body.classList.toggle('noanim', C.hieuung === false);
     document.getElementById('pg').classList.toggle('an', C.sotrang === false);
-    document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW || (staticMode && !SB);
+    document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW;
     document.getElementById('bPlay').hidden = !(C.tuchay && C.tuchay.bat);
     document.getElementById('bNotes').hidden = !(C.ghichu && C.ghichu.bat);
   }
@@ -455,19 +455,24 @@
   addEventListener('resize', fit);
 
   // ---------------------------------------------------------------- khởi động
-  // Có máy chủ: đọc qua API. Bản tĩnh (GitHub Pages, Live Server): đọc file, ẩn nút quản trị.
-  let staticMode = false;
+  // Dữ liệu chỉ lấy từ Supabase. Không đọc được thì báo rõ lý do trên màn hình.
   async function loadContent() {
-    if (SB) {
-      try { return await SB.docNoiDung(); } catch (e) { console.error(e); /* dùng bản trong data/noidung.json */ }
-    }
-    for (const url of ['api/noidung', 'data/noidung.json', '../data/noidung.json']) {
-      try {
-        const r = await fetch(url, { cache: 'no-store' });
-        if (r.ok && /json/.test(r.headers.get('content-type') || '')) { staticMode = !url.startsWith('api/'); return await r.json(); }
-      } catch (_) { /* thử nguồn khác */ }
-    }
-    return { caidat: {}, trang: [], chiso: [] };
+    if (!SB) throw new Error((window.CDS_SB && window.CDS_SB.loi) || 'Chưa cấu hình Supabase trong js/cauhinh.js');
+    return SB.docNoiDung();
+  }
+  function showError(err) {
+    console.error(err);
+    const s = el('section', 'slide on loi');
+    const b = el('div', 'loibox');
+    b.append(el('h1', '', 'Chưa tải được nội dung'), el('p', '', err && err.message ? err.message : String(err)),
+      el('p', 'goiy', 'Kiểm tra kết nối mạng rồi tải lại trang (F5). Nếu dự án Supabase đang tạm dừng, vào supabase.com bấm Restore.'));
+    const r = el('button', 'thulai', 'Tải lại');
+    r.onclick = () => location.reload();
+    b.append(r);
+    s.append(b);
+    box.replaceChildren(s);
+    document.getElementById('nav').hidden = true;
+    document.getElementById('rail').hidden = true;
   }
 
   if (PRESENTER) {
@@ -502,5 +507,5 @@
     build(d, cur);
     if (C.tuchay && C.tuchay.bat && C.tuchay.tudong) setPlay(true);
     window.__go = go;
-  });
+  }, showError);
 })();

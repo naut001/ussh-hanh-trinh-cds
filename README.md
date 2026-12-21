@@ -7,16 +7,19 @@ Trang trình chiếu cho Hội nghị viên chức, người lao động của T
 
 ---
 
-## 1. Dữ liệu lưu ở đâu
+## 1. Mô hình
 
-Chọn **một** trong hai cách, bằng file `public/js/cauhinh.js`:
+```
+Người xem / người sửa ──► Máy chủ web (chỉ file tĩnh trong public/, gắn tên miền, HTTPS)
+          │
+          └────────────► Supabase: nội dung, ảnh tải lên, tài khoản quản trị, lịch sử, nhật ký
+```
 
-| | **Supabase** (khuyên dùng) | **Máy chủ của Trường** |
-|---|---|---|
-| Bật bằng | Điền `supabaseUrl`, `supabaseKey` | Để trống |
-| Tài khoản | **Một** tài khoản duy nhất, dùng chung mọi máy | Tạo bằng `npm run tao-admin` |
-| Nơi lưu | Supabase (bảng `noidung`, ảnh trong Storage) | Thư mục `data/` và `public/uploads/` |
-| Chạy trên GitHub Pages | Có, kể cả trang quản trị | Chỉ bản xem |
+- **Mọi dữ liệu nằm trên Supabase.** Trình duyệt đọc, ghi thẳng vào Supabase theo `public/js/cauhinh.js`.
+- **Máy chủ web chỉ chứa trang.** Không chạy Node, không có cơ sở dữ liệu, không cần sao lưu. Chép thư mục `public/` lên là chạy.
+- **Một tài khoản quản trị duy nhất**, tạo trong Supabase, dùng chung mọi máy.
+- Không dùng framework, không có bước build: HTML, CSS, JavaScript thuần.
+- Supabase không truy cập được (mất mạng, dự án đang tạm dừng): trang chiếu hiện thông báo lỗi và nút **Tải lại**.
 
 ---
 
@@ -48,65 +51,47 @@ Chọn **một** trong hai cách, bằng file `public/js/cauhinh.js`:
 
 ---
 
-## 3. GitHub Pages
+## 3. Đưa trang lên
 
-Mỗi lần đẩy code lên nhánh `main`, trang tự đăng lên Pages.
+Cùng một thư mục `public/` có thể đặt ở **GitHub Pages**, **máy chủ của Trường**, hoặc cả hai. Cả hai nơi đọc chung một Supabase, nên sửa ở đâu thì cả hai nơi đều thấy.
 
+### GitHub Pages
+Mỗi lần đẩy code lên nhánh `main`, trang tự đăng lên Pages. Workflow tự chèn CSP cho đúng địa chỉ Supabase.
 - **Bật lần đầu:** vào **Settings → Pages → Source**, chọn **GitHub Actions**.
 - **Repo riêng tư** cần gói GitHub trả phí mới dùng được Pages.
 - **Trang Pages công khai** với ai có đường link.
 
+### Máy chủ của Trường (nginx hoặc IIS)
+1. Chép **toàn bộ thư mục `public/`** lên máy chủ. Mỗi lần sửa code thì chép lại. Sửa nội dung thì **không** cần chép, vì nội dung nằm trên Supabase.
+2. Lấy file mẫu trong `deploy/` và thay `TEN-MIEN`, `XXXX.supabase.co`, đường dẫn chứng chỉ:
+   - **nginx:** `deploy/nginx-ussh-cds.conf` → `/etc/nginx/conf.d/`, rồi `sudo nginx -t && sudo systemctl reload nginx`.
+     ```bash
+     sudo rsync -a --delete public/ /var/www/ussh-cds/
+     ```
+   - **IIS:** chép `public/` vào thư mục site, chép `deploy/web.config` vào cùng chỗ, rồi gắn tên miền và chứng chỉ trong **Bindings**.
+
+### Tên miền
+| Muốn | Việc cần làm |
+|---|---|
+| Tên miền trỏ về **máy chủ Trường** (ví dụ `cds.hcmussh.edu.vn`) | Nhờ phòng quản trị mạng tạo bản ghi **A** trỏ về IP máy chủ, rồi điền tên miền vào `server_name` (nginx) hoặc **Bindings** (IIS). |
+| Tên miền trỏ về **GitHub Pages** | Tạo bản ghi **CNAME** trỏ về `naut001.github.io`, rồi vào **Settings → Pages → Custom domain** điền tên miền và tích **Enforce HTTPS**. |
+| **Cả hai** | Mỗi nơi cần một tên miền riêng (ví dụ `cds.hcmussh.edu.vn` cho máy chủ Trường, `cds-du-phong.hcmussh.edu.vn` cho Pages). Một tên miền chỉ trỏ được về một nơi. |
+
+Đổi hoặc thêm tên miền **không** cần sửa gì trên Supabase, vì trang gọi Supabase trực tiếp từ trình duyệt.
+
 ---
 
-## 4. Chạy trên máy
+## 4. Xem thử trên máy
 
-Cần **Node.js 18+**, không phải cài thêm thư viện. Trong VS Code bấm **F5**.
+Cần **Node.js 18+** (chỉ để xem thử; máy chủ thật không cần Node). Trong VS Code bấm **F5**.
 
 ```bash
-npm start                  # http://127.0.0.1:3000
-npm test                   # 72 kiểm thử bảo mật
-npm run tao-admin          # chỉ khi KHÔNG dùng Supabase: tạo tài khoản quản trị
-npm run gia-lap-supabase   # Supabase giả lập để thử khi chưa có dự án thật
+npm start          # http://127.0.0.1:3000 với Supabase GIẢ LẬP (in ra email + mật khẩu thử), không cần sửa cauhinh.js
+npm run xem-that   # http://127.0.0.1:3000 với Supabase THẬT theo cauhinh.js
+npm test           # thử đăng nhập, đọc, lưu qua Supabase giả lập
 ```
 
----
-
-## 5. Máy chủ của Trường (khi không dùng Supabase)
-
-Mô hình: người dùng → HTTPS (nginx hoặc IIS) → Node chỉ nghe ở `127.0.0.1:3000`. Không mở cổng 3000 ra ngoài. Các file cấu hình mẫu nằm trong `deploy/`.
-
-**Linux (nginx + systemd):**
-```bash
-sudo useradd --system --home /opt/ussh-cds --shell /usr/sbin/nologin usshcds
-sudo git clone <repo> /opt/ussh-cds && cd /opt/ussh-cds
-sudo chown -R root:usshcds . && sudo chown -R usshcds data public/uploads
-sudo cp deploy/ussh-cds.env.example /etc/ussh-cds.env       # sửa ADMIN_ALLOW theo IP nội bộ
-sudo -u usshcds node tools/tao-admin.js <ten-dang-nhap>
-sudo cp deploy/ussh-cds.service /etc/systemd/system/ && sudo systemctl enable --now ussh-cds
-sudo cp deploy/ussh-cds-proxy.conf /etc/nginx/ && sudo cp deploy/nginx-ussh-cds.conf /etc/nginx/conf.d/
-sudo nginx -t && sudo systemctl reload nginx                 # nhớ sửa server_name, chứng chỉ
-echo "15 2 * * * /opt/ussh-cds/deploy/saoluu.sh" | sudo crontab -   # sao lưu hằng đêm
-```
-
-**Windows (IIS):**
-1. Cài Node.js LTS, cùng URL Rewrite và ARR cho IIS.
-2. Chạy `server.js` như một dịch vụ bằng NSSM, dưới một user Windows thường. User này chỉ được ghi vào `data/` và `public/uploads/`.
-3. Chép `deploy/web.config` vào thư mục site.
-
-**Biến môi trường chính:**
-
-| Biến | Mặc định | Ý nghĩa |
-|---|---|---|
-| `PORT`, `HOST` | 3000, 127.0.0.1 | Cổng, địa chỉ lắng nghe |
-| `TRUST_PROXY`, `COOKIE_SECURE` | 0 | Đặt 1 khi chạy sau nginx/IIS có HTTPS |
-| `ADMIN_ALLOW` | trống | Dải IP được vào trang quản trị, ví dụ `10.0.0.0/8` |
-| `VIEW_ALLOW` | trống | Dải IP được xem trang chiếu (để trống là công khai) |
-
-**Bảo mật đã có:**
-- **Mật khẩu:** băm scrypt; sai 5 lần thì khóa tạm.
-- **Phiên đăng nhập:** cookie HttpOnly, SameSite=Strict, tự hết hạn khi không thao tác.
-- **Chống tấn công:** chống CSRF; CSP chặt; kiểm tra từng trường dữ liệu; kiểm tra nội dung ảnh tải lên; giới hạn tần suất và giới hạn IP.
-- **Vận hành:** có nhật ký kèm IP; không chạy bằng root.
+Kiểm tra phân quyền của `supabase.sql` trên PostgreSQL thật: `psql -d <db_trống> -f tests/supabase-quyen.sql`.
 
 ---
 
@@ -126,11 +111,12 @@ Trang **Trước và sau** và **Tiếng nói người dùng** đang tắt sẵn
 ## Cấu trúc
 
 ```
-public/          Trang chiếu, trang quản trị, ảnh, mã giao diện
-  js/cauhinh.js  ← chọn Supabase hay máy chủ Trường
-data/noidung.json  Nội dung gốc (trang chiếu, chỉ số, cài đặt)
-supabase.sql     Cài đặt Supabase: bảng, phân quyền, kho ảnh, dữ liệu ban đầu
-server.js, lib/  Máy chủ Node (khi không dùng Supabase)
-deploy/          Cấu hình nginx, IIS, systemd, sao lưu
-tests/           Kiểm thử bảo mật, Supabase giả lập
+public/            Toàn bộ trang web (chép thư mục này lên máy chủ)
+  js/cauhinh.js    ← địa chỉ Supabase và Publishable key
+  js/supabase.js   Lớp nối với Supabase
+data/noidung.json  Nội dung mẫu, dùng cho Supabase giả lập
+supabase.sql       Cài đặt Supabase: bảng, phân quyền, kho ảnh, dữ liệu ban đầu
+deploy/            Cấu hình nginx, IIS (chỉ file tĩnh)
+tools/xem-thu.js   Xem thử trên máy, kèm Supabase giả lập
+tests/             Kiểm thử
 ```

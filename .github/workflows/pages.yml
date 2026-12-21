@@ -1,12 +1,12 @@
 name: Đưa trang chiếu lên GitHub Pages
 
-# Nếu public/js/cauhinh.js đã điền Supabase: trang chiếu và trang quản trị đọc, ghi thẳng vào Supabase.
-# Nếu chưa: bản CHỈ XEM, nội dung lấy từ data/noidung.json, không có trang quản trị.
+# Chỉ đưa thư mục public/ lên (file tĩnh). Trang chiếu và trang quản trị đọc, ghi thẳng vào Supabase
+# theo public/js/cauhinh.js. Workflow chèn CSP chỉ cho phép gọi đúng địa chỉ Supabase đó.
 
 on:
   push:
     branches: [main]
-    paths: ['public/**', 'data/noidung.json', '.github/workflows/pages.yml']
+    paths: ['public/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,19 +25,13 @@ jobs:
       - uses: actions/checkout@v4
       - name: Dựng bản tĩnh
         run: |
-          mkdir -p _site/data
+          mkdir -p _site
           cp -r public/. _site/
-          rm -rf _site/uploads
-          cp data/noidung.json _site/data/noidung.json
           SB=$(grep -oE "https://[a-z0-9-]+\.supabase\.(co|in)" public/js/cauhinh.js | head -1 || true)
-          if [ -n "$SB" ]; then
-            echo "Dùng Supabase: $SB (có trang quản trị)"
-            CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $SB; font-src 'self'; connect-src 'self' $SB; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
-          else
-            echo "Chưa cấu hình Supabase: bản chỉ xem, bỏ trang quản trị"
-            rm -f _site/quantri.html _site/js/quantri.js _site/css/quantri.css
-            CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+          if [ -z "$SB" ]; then
+            echo "::warning::Chưa điền supabaseUrl trong public/js/cauhinh.js: trang sẽ báo chưa cấu hình."
           fi
+          CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $SB; font-src 'self'; connect-src 'self' $SB; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
           for f in _site/*.html; do
             sed -i "s|<meta charset=\"utf-8\">|<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"$CSP\">\n<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">|" "$f"
           done

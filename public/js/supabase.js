@@ -1,10 +1,10 @@
 // Lớp nối với Supabase (không cần thư viện ngoài).
-// Khi cauhinh.js có supabaseUrl và supabaseKey, trang chiếu và trang quản trị dùng Supabase thay cho api/ của server.js.
+// Trang chiếu và trang quản trị lấy mọi dữ liệu qua đây, theo supabaseUrl và supabaseKey trong cauhinh.js.
 // Chỉ có MỘT tài khoản quản trị, tạo trong Supabase; quyền ghi do hàm luu_phan và chính sách RLS trong CSDL kiểm tra.
 (function () {
   'use strict';
   const CH = window.CDS_CAUHINH || {};
-  const URL0 = String(CH.supabaseUrl || '').trim().replace(/\/+$/, '');
+  const URL0 = String(CH.supabaseUrl || '').trim().replace(/\/+$/, '').replace(/\/(rest|auth|storage)\/v1$/i, '');
   const KEY = String(CH.supabaseKey || '').trim();
   const bat = /^https:\/\/[a-z0-9-]+\.supabase\.(co|in)$/i.test(URL0) || /^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(URL0);
   if (!bat || !KEY) { window.CDS_SB = { bat: false }; return; }
@@ -112,7 +112,7 @@
     return ANH_PUBLIC + ten;
   }
 
-  // Ánh xạ các lời gọi api/ cũ sang Supabase để trang quản trị dùng chung một hàm call().
+  // Trang quản trị gọi theo tên api/... (giữ từ bản cũ); hàm này chuyển từng lời gọi sang Supabase.
   async function call(method, url, body, raw) {
     const r = method + ' ' + url;
     if (r === 'POST api/dangnhap') {
@@ -144,7 +144,6 @@
       const rows = await req('GET', '/rest/v1/nhatky?select=luc,nguoi,viec&order=id.desc&limit=300', { token: at });
       return { nhatky: (rows || []).map(x => ({ luc: x.luc, nguoi: x.nguoi, ip: '', viec: x.viec })) };
     }
-    if (/^(GET|POST|PUT|DELETE) api\/taikhoan/.test(r)) throw loi('Chỉ có một tài khoản quản trị, quản lý trong Supabase', 400);
     throw loi('Không hỗ trợ: ' + r, 400);
   }
   const ANH_GOC = ['campus', 'crowd', 'flag', 'future', 'grad', 'green', 'laptop', 'reading'].map(n => 'assets/img/' + n + '.jpg');

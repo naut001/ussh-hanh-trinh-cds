@@ -1,13 +1,20 @@
 'use strict';
-// Supabase GIẢ LẬP để thử trang quản trị khi chưa có dự án thật (không dùng khi triển khai).
-// Chạy: node tests/supabase-gia-lap.js  → in ra địa chỉ, email và mật khẩu thử.
-// Rồi tạm điền supabaseUrl = 'http://127.0.0.1:54321', supabaseKey = 'gia-lap' vào public/js/cauhinh.js.
+// Xem thử trên máy, không cần mạng và không đụng tới Supabase thật.
+//   node tools/xem-thu.js            → trang ở http://127.0.0.1:3000, dùng Supabase GIẢ LẬP (in ra email + mật khẩu thử)
+//   node tools/xem-thu.js --that     → trang ở http://127.0.0.1:3000, dùng Supabase THẬT theo public/js/cauhinh.js
+// Chế độ giả lập tự thay js/cauhinh.js khi phục vụ, nên KHÔNG cần sửa file cauhinh.js.
+// Chỉ để thử trên máy. Khi triển khai, máy chủ chỉ cần phục vụ thư mục public/ như file tĩnh.
 const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = Number(process.env.PORT || 54321);
+const THAT = process.argv.includes('--that');
+const WEB_PORT = Number(process.env.PORT || 3000);
+const PUBLIC = path.join(__dirname, '..', 'public');
+const LOAI = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+
+const PORT = Number(process.env.SB_PORT || 54321);
 const EMAIL = (process.env.SB_EMAIL || 'minhtuan@hcmussh.edu.vn').toLowerCase();
 let matkhau = process.env.SB_MATKHAU || ('Thu' + crypto.randomBytes(5).toString('hex') + '9');
 const QUANTRI = new Set([EMAIL]);
@@ -19,7 +26,7 @@ const phien = new Map(); // token -> email
 function cap(email) { const at = crypto.randomBytes(16).toString('hex'); phien.set(at, email); return { access_token: at, refresh_token: 'r' + at, expires_in: 3600, user: { email } }; }
 function ai(req) { const m = /^Bearer (.+)$/.exec(req.headers.authorization || ''); return m ? phien.get(m[1]) : undefined; }
 
-http.createServer((req, res) => {
+const sb = http.createServer((req, res) => {
   const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'apikey, authorization, content-type, x-upsert, cache-control', 'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS' };
   const send = (st, obj, type) => { res.writeHead(st, Object.assign({ 'Content-Type': type || 'application/json' }, cors)); res.end(type ? obj : JSON.stringify(obj)); };
   if (req.method === 'OPTIONS') return send(204, '', 'text/plain');
@@ -62,7 +69,32 @@ http.createServer((req, res) => {
     if (mm && anh.has(mm[1])) { const a = anh.get(mm[1]); res.writeHead(200, Object.assign({ 'Content-Type': a.type }, cors)); return res.end(a.buf); }
     send(404, { message: 'not found ' + m + ' ' + p });
   });
-}).listen(PORT, '127.0.0.1', () => {
-  console.log('Supabase giả lập: http://127.0.0.1:' + PORT);
-  console.log('Email: ' + EMAIL + '   Mật khẩu thử: ' + matkhau);
+});
+if (!THAT) {
+  sb.listen(PORT, '127.0.0.1', () => {
+    console.log('Supabase giả lập: http://127.0.0.1:' + PORT);
+    console.log('Email: ' + EMAIL + '   Mật khẩu thử: ' + matkhau);
+  });
+}
+
+// Phục vụ file tĩnh trong public/ (giống nginx/IIS/GitHub Pages khi triển khai)
+http.createServer((req, res) => {
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (_) { p = '/'; }
+  if (p.endsWith('/')) p += 'index.html';
+  if (!THAT && p === '/js/cauhinh.js') {
+    res.writeHead(200, { 'Content-Type': LOAI['.js'], 'Cache-Control': 'no-store' });
+    return res.end("window.CDS_CAUHINH = { supabaseUrl: 'http://127.0.0.1:" + PORT + "', supabaseKey: 'gia-lap' };\n");
+  }
+  const f = path.normalize(path.join(PUBLIC, p));
+  if (!f.startsWith(PUBLIC + path.sep)) { res.writeHead(403); return res.end(); }
+  fs.readFile(f, (err, buf) => {
+    if (err) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Không có ' + p); }
+    res.writeHead(200, { 'Content-Type': LOAI[path.extname(f).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.end(buf);
+  });
+}).listen(WEB_PORT, '127.0.0.1', () => {
+  console.log('Trang chiếu:  http://127.0.0.1:' + WEB_PORT + '/');
+  console.log('Quản trị:     http://127.0.0.1:' + WEB_PORT + '/quantri.html');
+  console.log(THAT ? 'Đang dùng Supabase THẬT theo public/js/cauhinh.js' : 'Đang dùng Supabase GIẢ LẬP (dữ liệu mất khi tắt)');
 });

@@ -1,15 +1,4 @@
 node_modules/
 .DS_Store
 Thumbs.db
-# Dữ liệu riêng của máy chủ: không đưa lên GitHub
-data/taikhoan.json
-data/.secret
-data/nhatky.json
-data/saoluu/
-data/*.tmp
-public/uploads/*
-!public/uploads/.gitkeep
-
-# Cấu hình máy chủ
 *.env
-!deploy/*.env.example

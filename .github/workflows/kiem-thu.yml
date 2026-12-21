@@ -1,4 +1,4 @@
-name: Kiểm thử bảo mật
+name: Kiểm tra
 
 on:
   push:
@@ -11,15 +11,19 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        node: [18, 20, 22]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node }}
-      - name: Kiểm tra cú pháp
-        run: for f in server.js lib/*.js tools/*.js public/js/*.js tests/*.js; do node --check "$f"; done
-      - name: Kiểm thử bảo mật
-        run: npm test
+          node-version: 22
+      - name: Kiểm tra cú pháp JS
+        run: for f in public/js/*.js public/vendor/*.js tools/*.js tests/*.js; do node --check "$f"; done
+      - name: Kiểm tra dữ liệu mẫu là JSON hợp lệ
+        run: node -e "JSON.parse(require('fs').readFileSync('data/noidung.json','utf8'))"
+      - name: Không để lộ khóa bí mật Supabase
+        run: |
+          if grep -rEn "sb_secret_|service_role" public/; then
+            echo "::error::Có khóa bí mật Supabase trong public/. Chỉ được dùng Publishable/anon key."; exit 1
+          fi
+      - name: Thử đăng nhập, đọc, lưu qua Supabase giả lập
+        run: node tests/kiem-thu.js

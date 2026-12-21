@@ -204,3 +204,10 @@ body.mob .qrbox{position:static;margin-top:26px;width:200px}
 body.mob .qrbox svg,body.mob .qrbox img{width:168px;height:168px}
 body.mob #autobar,body.mob #bPlay,body.mob #bNotes{display:none!important}
 body.mob #notes{display:none}
+
+/* Không tải được nội dung từ Supabase */
+.slide.loi{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--navy);color:#fff;opacity:1}
+.loibox{max-width:560px;text-align:center;font-size:17px;line-height:1.55}
+.loibox h1{font-size:28px;margin:0 0 12px}
+.loibox .goiy{opacity:.75;font-size:15px}
+.loibox .thulai{margin-top:18px;padding:10px 22px;font:inherit;font-weight:700;border:0;border-radius:6px;background:var(--gold);color:var(--navy);cursor:pointer}

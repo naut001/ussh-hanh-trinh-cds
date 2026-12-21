@@ -15,7 +15,6 @@
     return e;
   };
   const clone = o => JSON.parse(JSON.stringify(o));
-  const ROLE = { quantri: 'Quản trị cao nhất', bientap: 'Biên tập' };
 
   const KIND = {
     bia: 'Bìa', nam: 'Một năm', chiso: 'Chỉ số', hethong: 'Hệ thống', kehoach: 'Kế hoạch',
@@ -54,25 +53,15 @@
   };
 
   // ---------------------------------------------------------------- API
+  // Mọi dữ liệu nằm trên Supabase; supabase.js ánh xạ các lời gọi api/... sang Supabase.
   const SB = window.CDS_SB && window.CDS_SB.bat ? window.CDS_SB : null;
   async function call(method, url, body, raw) {
-    if (SB) {
-      try { return await SB.call(method, url, body, raw); }
-      catch (err) {
-        if (err.status === 401 && url !== 'api/dangnhap' && url !== 'api/toi') { showLogin(); }
-        throw err;
-      }
+    if (!SB) throw new Error((window.CDS_SB && window.CDS_SB.loi) || 'Chưa cấu hình Supabase trong js/cauhinh.js');
+    try { return await SB.call(method, url, body, raw); }
+    catch (err) {
+      if (err.status === 401 && url !== 'api/dangnhap' && url !== 'api/toi') { showLogin(); }
+      throw err;
     }
-    const opt = { method, credentials: 'same-origin', headers: { 'X-Requested-With': 'ussh-cds' } };
-    if (raw) { opt.body = raw; opt.headers['Content-Type'] = raw.type || 'application/octet-stream'; }
-    else if (body !== undefined) { opt.body = JSON.stringify(body); opt.headers['Content-Type'] = 'application/json'; }
-    let r;
-    try { r = await fetch(url, opt); } catch (_) { throw new Error('Không kết nối được máy chủ'); }
-    let j = {};
-    try { j = await r.json(); } catch (_) { j = {}; }
-    if (r.status === 401 && url !== 'api/dangnhap') { showLogin(); throw new Error('Phiên đăng nhập đã hết, vui lòng đăng nhập lại'); }
-    if (!r.ok) throw new Error(j.loi || 'Có lỗi xảy ra (' + r.status + ')');
-    return j;
   }
   function toast(msg, bad) {
     const t = $('#toast');
@@ -101,14 +90,7 @@
   addEventListener('beforeunload', e => { if (anyDirty()) { e.preventDefault(); e.returnValue = ''; } });
 
   // ---------------------------------------------------------------- đăng nhập
-  if (SB) {
-    const ip = $('#fLogin [name=tendangnhap]');
-    ip.type = 'email'; ip.autocomplete = 'username';
-    ip.parentNode.firstChild.textContent = 'Email';
-    const nk = $('#nkTbl thead tr th:nth-child(3)'); if (nk) nk.hidden = true;
-  } else if (window.CDS_SB && window.CDS_SB.loi) {
-    setTimeout(() => toast(window.CDS_SB.loi, true), 300);
-  }
+  if (!SB) setTimeout(() => { $('#loginErr').textContent = (window.CDS_SB && window.CDS_SB.loi) || 'Chưa cấu hình Supabase trong js/cauhinh.js'; }, 0);
   function showLogin() {
     me = null;
     $('#vApp').hidden = true;
@@ -135,29 +117,10 @@
     showLogin();
   };
 
-  // Tài khoản mới hoặc vừa được đặt lại mật khẩu: bắt buộc đổi trước khi làm việc
-  async function forceChange() {
-    for (;;) {
-      const v = await dialog('Đặt mật khẩu mới để tiếp tục', [
-        { name: 'cu', label: 'Mật khẩu đang dùng (được cấp)', type: 'password', ac: 'current-password' },
-        { name: 'moi', label: 'Mật khẩu mới (ít nhất 10 ký tự, có chữ và số)', type: 'password', ac: 'new-password' },
-        { name: 'lai', label: 'Nhập lại mật khẩu mới', type: 'password', ac: 'new-password' }], 'Đổi mật khẩu', true);
-      if (!v) { await call('POST', 'api/dangxuat').catch(() => {}); showLogin(); return false; }
-      if (v.moi !== v.lai) { toast('Hai lần nhập mật khẩu mới không khớp', true); continue; }
-      try { const j = await call('POST', 'api/toi/matkhau', { cu: v.cu, moi: v.moi }); me = j.toi; toast('Đã đổi mật khẩu'); return true; }
-      catch (err) { toast(err.message, true); }
-    }
-  }
-
   async function startApp() {
-    if (me.phaidoimk && !(await forceChange())) return;
     $('#vLogin').hidden = true;
     $('#vApp').hidden = false;
     $('#meName').textContent = me.hoten || me.tendangnhap;
-    $('#meRole').textContent = ROLE[me.vaitro];
-    $('#meRole').className = 'badge' + (me.vaitro === 'quantri' ? '' : ' b2');
-    document.querySelectorAll('.tabs .adm').forEach(b => { b.hidden = me.vaitro !== 'quantri'; });
-    if (SB) $('.tabs [data-tab=tk]').hidden = true; // chỉ một tài khoản, quản lý trong Supabase
     const [d, a] = await Promise.all([call('GET', 'api/noidung'), call('GET', 'api/anh')]);
     D = d;
     D.trang = D.trang || []; D.chiso = D.chiso || []; D.caidat = D.caidat || {};
@@ -173,7 +136,6 @@
   function openTab(t) {
     document.querySelectorAll('.tabs button[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'p-' + t));
-    if (t === 'tk') loadUsers();
     if (t === 'nk') loadLog();
     if (t === 'tr' || t === 'cd') schedulePreview();
   }
@@ -479,54 +441,13 @@
     try { await call('POST', 'api/toi/matkhau', { cu: v.cu, moi: v.moi }); toast('Đã đổi mật khẩu'); } catch (err) { toast(err.message, true); }
   };
 
-  // ---------------------------------------------------------------- tài khoản
-  async function loadUsers() {
-    const tb = $('#tkTbl tbody');
-    tb.innerHTML = '';
-    let list = [];
-    try { list = (await call('GET', 'api/taikhoan')).taikhoan; } catch (err) { toast(err.message, true); return; }
-    list.forEach(u => {
-      const self = u.tendangnhap === me.tendangnhap;
-      const role = el('select', { disabled: self }, el('option', { value: 'bientap', text: ROLE.bientap }), el('option', { value: 'quantri', text: ROLE.quantri }));
-      role.value = u.vaitro;
-      role.onchange = () => update(u.tendangnhap, { vaitro: role.value }, 'Đã đổi quyền');
-      const hoten = el('input', { value: u.hoten || '', maxlength: 80 });
-      hoten.onchange = () => update(u.tendangnhap, { hoten: hoten.value }, 'Đã lưu họ tên');
-      tb.append(el('tr', { class: u.khoa ? 'off' : '' },
-        el('td', {}, el('b', { text: u.tendangnhap }), self ? ' (tôi)' : ''),
-        el('td', {}, hoten), el('td', {}, role),
-        el('td', { text: u.khoa ? 'Đang khóa' : 'Hoạt động' }),
-        el('td', { text: u.dangnhapcuoi ? new Date(u.dangnhapcuoi).toLocaleString('vi-VN') : '—' }),
-        el('td', {},
-          el('button', { type: 'button', class: 'btn sec', text: 'Đặt lại mật khẩu', onclick: async () => {
-            const v = await dialog('Đặt lại mật khẩu cho ' + u.tendangnhap, [{ name: 'mk', label: 'Mật khẩu mới', type: 'password', ac: 'new-password' }]);
-            if (v) update(u.tendangnhap, { matkhau: v.mk }, 'Đã đặt lại mật khẩu');
-          } }), ' ',
-          self ? null : el('button', { type: 'button', class: 'btn sec', text: u.khoa ? 'Mở khóa' : 'Khóa', onclick: () => update(u.tendangnhap, { khoa: !u.khoa }, u.khoa ? 'Đã mở khóa' : 'Đã khóa') }), ' ',
-          self ? null : el('button', { type: 'button', class: 'btn del', text: 'Xóa', onclick: async () => {
-            if (!confirm('Xóa hẳn tài khoản ' + u.tendangnhap + '? Không khôi phục được.')) return;
-            try { await call('DELETE', 'api/taikhoan/' + encodeURIComponent(u.tendangnhap)); toast('Đã xóa tài khoản'); loadUsers(); } catch (err) { toast(err.message, true); }
-          } }))));
-    });
-  }
-  async function update(name, patch, ok) {
-    try { await call('PUT', 'api/taikhoan/' + encodeURIComponent(name), patch); toast(ok); } catch (err) { toast(err.message, true); }
-    loadUsers();
-  }
-  $('#fNew').addEventListener('submit', async e => {
-    e.preventDefault();
-    const f = e.target;
-    try {
-      await call('POST', 'api/taikhoan', { tendangnhap: f.tendangnhap.value.trim().toLowerCase(), hoten: f.hoten.value, matkhau: f.matkhau.value, vaitro: f.vaitro.value });
-      f.reset(); toast('Đã tạo tài khoản'); loadUsers();
-    } catch (err) { toast(err.message, true); }
-  });
+  // ---------------------------------------------------------------- nhật ký
   async function loadLog() {
     const tb = $('#nkTbl tbody');
     tb.innerHTML = '';
     try {
       (await call('GET', 'api/nhatky')).nhatky.forEach(r => tb.append(el('tr', {},
-        el('td', { text: new Date(r.luc).toLocaleString('vi-VN') }), el('td', { text: r.nguoi }), SB ? null : el('td', { text: r.ip || '' }), el('td', { text: r.viec }))));
+        el('td', { text: new Date(r.luc).toLocaleString('vi-VN') }), el('td', { text: r.nguoi }), el('td', { text: r.viec }))));
     } catch (err) { toast(err.message, true); }
   }
 
