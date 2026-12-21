@@ -37,6 +37,11 @@ jobs:
           if ! echo "$SUPABASE_KEY" | grep -qE '^sb_publishable_[A-Za-z0-9_-]+$'; then
             echo "::error::Chưa có hoặc sai GitHub Secret SUPABASE_KEY (phải là Publishable key sb_publishable_...)"; exit 1
           fi
+          # Thử khóa với Supabase trước khi đưa lên: khóa sai/đã xóa thì dừng, trang cũ trên Pages vẫn giữ nguyên
+          MA=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $SUPABASE_KEY" "$SB/rest/v1/noidung?select=capnhat")
+          if [ "$MA" != "200" ]; then
+            echo "::error::Supabase từ chối khóa trong SUPABASE_KEY (mã $MA). Kiểm tra lại GitHub Secret hoặc dự án Supabase đang tạm dừng."; exit 1
+          fi
           mkdir -p _site
           cp -r public/. _site/
           printf "window.CDS_CAUHINH = { supabaseUrl: '%s', supabaseKey: '%s' };\n" "$SB" "$SUPABASE_KEY" > _site/js/cauhinh.js
