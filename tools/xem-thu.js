@@ -80,15 +80,19 @@ const sb = http.createServer((req, res) => {
     }
     if (p === '/rest/v1/rpc/ghi_nhatky') { if (!who) return send(401, {}); nhatky.unshift({ luc: new Date().toISOString(), nguoi: who, viec: body.viec }); return send(204, '', 'text/plain'); }
     if (p === '/rest/v1/nhatky') return who && QUANTRI.has(who) ? send(200, nhatky) : send(200, []);
-    if (p === '/storage/v1/object/list/anh') return who ? send(200, [...anh.keys()].map(name => ({ id: name, name }))) : send(400, { message: 'unauthorized' });
-    let mm = /^\/storage\/v1\/object\/anh\/([\w\-.]+)$/.exec(p);
+    // Kho tệp: anh (ảnh ≤ 5 MB), nhac (nhạc ≤ 15 MB). Khóa trong Map: "kho/tên"
+    let mm = /^\/storage\/v1\/object\/list\/(anh|nhac)$/.exec(p);
+    if (mm) return who ? send(200, [...anh.keys()].filter(k => k.startsWith(mm[1] + '/')).map(k => ({ id: k, name: k.slice(mm[1].length + 1) }))) : send(400, { message: 'unauthorized' });
+    mm = /^\/storage\/v1\/object\/(anh|nhac)\/([\w\-.]+)$/.exec(p);
     if (mm && m === 'POST') {
       if (!who || !QUANTRI.has(who)) return send(403, { message: 'new row violates row-level security policy' });
-      if (buf.length > 5 * 1024 * 1024) return send(413, { message: 'Payload too large' });
-      anh.set(mm[1], { type: req.headers['content-type'], buf }); return send(200, { Key: 'anh/' + mm[1] });
+      const hop = mm[1] === 'anh' ? /^image\/(jpeg|png|webp)$/ : /^audio\/(mpeg|mp4|x-m4a|aac|ogg)$/;
+      if (!hop.test(req.headers['content-type'] || '')) return send(400, { message: 'invalid_mime_type' });
+      if (buf.length > (mm[1] === 'anh' ? 5 : 15) * 1024 * 1024) return send(413, { message: 'Payload too large' });
+      anh.set(mm[1] + '/' + mm[2], { type: req.headers['content-type'], buf }); return send(200, { Key: mm[1] + '/' + mm[2] });
     }
-    mm = /^\/storage\/v1\/object\/public\/anh\/([\w\-.]+)$/.exec(p);
-    if (mm && anh.has(mm[1])) { const a = anh.get(mm[1]); res.writeHead(200, Object.assign({ 'Content-Type': a.type }, cors)); return res.end(a.buf); }
+    mm = /^\/storage\/v1\/object\/public\/(anh|nhac)\/([\w\-.]+)$/.exec(p);
+    if (mm && anh.has(mm[1] + '/' + mm[2])) { const a = anh.get(mm[1] + '/' + mm[2]); res.writeHead(200, Object.assign({ 'Content-Type': a.type }, cors)); return res.end(a.buf); }
     send(404, { message: 'not found ' + m + ' ' + p });
   });
 });

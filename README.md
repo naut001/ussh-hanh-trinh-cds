@@ -13,7 +13,7 @@ Trang chiếu đi theo dòng thời gian 2020–2030, gồm:
 - **Trước và sau**, **Tiếng nói người dùng**: công việc thay đổi ra sao khi số hóa.
 - **Cảm ơn** và **Kết thúc**, kèm mã QR mở trang trên điện thoại.
 
-Trang chạy trên máy chiếu, laptop và điện thoại. Có tự chạy, ghi chú người nói và cửa sổ riêng cho người trình bày.
+Trang chạy trên máy chiếu, laptop và điện thoại. Có tự chạy, ghi chú người nói, cửa sổ riêng cho người trình bày và nhạc nền tùy chọn.
 
 ## Trang quản trị
 

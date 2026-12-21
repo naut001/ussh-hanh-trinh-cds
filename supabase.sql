@@ -150,24 +150,32 @@ $$;
 revoke all on function public.ghi_nhatky(text) from public, anon;
 grant execute on function public.ghi_nhatky(text) to authenticated;
 
--- ------------------------------------------------------------ 5. KHO ẢNH
--- Ảnh công khai để trình chiếu; tối đa 5 MB; chỉ JPG/PNG/WEBP; chỉ quản trị được tải lên, xóa.
+-- ------------------------------------------------------------ 5. KHO ẢNH, KHO NHẠC
+-- Công khai để trình chiếu; chỉ quản trị được tải lên, xóa.
+--   anh:  tối đa 5 MB, JPG/PNG/WEBP
+--   nhac: tối đa 15 MB, MP3/M4A/OGG (nhạc nền)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('anh', 'anh', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
 on conflict (id) do update
   set public = true, file_size_limit = 5242880, allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('nhac', 'nhac', true, 15728640, array['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg'])
+on conflict (id) do update
+  set public = true, file_size_limit = 15728640, allowed_mime_types = array['audio/mpeg', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg'];
 
 drop policy if exists "quan tri xem danh sach anh" on storage.objects;
 create policy "quan tri xem danh sach anh" on storage.objects for select to authenticated
-  using (bucket_id = 'anh' and public.la_quantri());
+  using (bucket_id in ('anh', 'nhac') and public.la_quantri());
 
 drop policy if exists "quan tri tai anh len" on storage.objects;
 create policy "quan tri tai anh len" on storage.objects for insert to authenticated
-  with check (bucket_id = 'anh' and public.la_quantri() and name ~ '^[0-9]{8}-[0-9a-f]{12}\.(jpg|png|webp)$');
+  with check (public.la_quantri() and (
+    (bucket_id = 'anh'  and name ~ '^[0-9]{8}-[0-9a-f]{12}\.(jpg|png|webp)$') or
+    (bucket_id = 'nhac' and name ~ '^[0-9]{8}-[0-9a-f]{12}\.(mp3|m4a|ogg)$')));
 
 drop policy if exists "quan tri xoa anh" on storage.objects;
 create policy "quan tri xoa anh" on storage.objects for delete to authenticated
-  using (bucket_id = 'anh' and public.la_quantri());
+  using (bucket_id in ('anh', 'nhac') and public.la_quantri());
 
 -- ------------------------------------------------------------ 6. DỮ LIỆU BAN ĐẦU (tools/xem-thu.js cũng đọc khối này làm dữ liệu giả lập)
 -- Nếu Supabase đã có nội dung thì lệnh này không ghi đè.

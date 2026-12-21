@@ -11,14 +11,16 @@
 <body>
 <div id="wrap"><div id="stage">
   <div id="pg"></div>
-  <div id="nav">
-    <button id="bPrev" title="Trang trước (←)">←</button>
-    <button id="bNext" title="Trang sau (→)">→</button>
-    <button id="bPlay" title="Tự chạy (A)" hidden>▶</button>
-    <button id="bNotes" title="Ghi chú người nói (N)" hidden>✎</button>
-    <button id="bFull" title="Toàn màn hình (F)">⛶</button>
-    <a id="bAdmin" href="quantri.html" title="Quản trị nội dung">⚙</a>
-  </div>
+  <nav id="nav" aria-label="Điều khiển trình chiếu">
+    <button id="bPrev" title="Trang trước (←)" aria-label="Trang trước">←</button>
+    <span id="pgm" aria-live="polite"></span>
+    <button id="bNext" title="Trang sau (→)" aria-label="Trang sau">→</button>
+    <button id="bPlay" title="Tự chạy (A)" aria-label="Tự chạy" hidden>▶</button>
+    <button id="bMusic" data-nhac title="Bật nhạc nền (M)" aria-label="Nhạc nền" aria-pressed="false" hidden>♪</button>
+    <button id="bNotes" title="Ghi chú người nói (N)" aria-label="Ghi chú người nói" hidden>✎</button>
+    <button id="bFull" title="Toàn màn hình (F)" aria-label="Toàn màn hình">⛶</button>
+    <a id="bAdmin" href="quantri.html" title="Quản trị nội dung" aria-label="Quản trị nội dung">⚙</a>
+  </nav>
   <div id="slides"></div>
   <div id="rail"><div class="ln"></div><div class="fill" id="rfill"></div><div class="yrs" id="ryrs"></div></div>
   <div id="autobar"><i></i></div>
@@ -32,7 +34,7 @@
 
 <script src="js/cauhinh.js"></script>
 <script src="js/supabase.js"></script>
-<script src="vendor/qrcode.js"></script>
+<script src="js/nhac.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

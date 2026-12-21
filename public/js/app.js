@@ -4,7 +4,7 @@
  * Chế độ đặc biệt:
  *   ?xemtruoc=1   khung xem trước trong trang quản trị (nhận dữ liệu qua postMessage)
  *   ?nguoinoi=1   cửa sổ người trình bày (ghi chú, giờ, trang sau), đồng bộ qua BroadcastChannel
- * Phím: ← → chuyển trang · F toàn màn hình · A tự chạy · N ghi chú người nói · Home/End
+ * Phím: ← → chuyển trang · F toàn màn hình · A tự chạy · N ghi chú người nói · M nhạc nền · Home/End
  */
 (function () {
   'use strict';
@@ -135,7 +135,7 @@
       if (r.ghichu) c.appendChild(el('span', null, r.ghichu));
       g.appendChild(c);
     });
-    g.style.gridTemplateColumns = 'repeat(' + Math.min(4, Math.max(1, list.length)) + ',1fr)';
+    g.style.setProperty('--cot', Math.min(4, Math.max(1, list.length))); // CSS quyết định, điện thoại tự xếp lại
     pad.appendChild(g);
     if (t.hienphanhe) {
       const SUBS = [['Cổng thông tin, kênh số', 12], ['Đào tạo đại học', 11], ['Sau đại học', 6], ['Công tác sinh viên', 12], ['Học trực tuyến, thư viện', 4], ['Khoa học, đối ngoại', 4], ['Hành chính, tổ chức', 8], ['Tài chính', 7], ['Bảo đảm chất lượng', 2], ['Dịch vụ nền, tích hợp', 16], ['Cơ sở dữ liệu', 30], ['Kho dữ liệu, sao lưu', 4], ['Quản trị dữ liệu, điều hành', 7], ['AI, chatbot', 9], ['Hạ tầng, an toàn thông tin', 4], ['Công nghệ thông minh', 6], ['Tiện ích', 1]];
@@ -177,7 +177,7 @@
       c.appendChild(ul);
       g.appendChild(c);
     });
-    g.style.gridTemplateColumns = 'repeat(' + Math.max(1, Math.min(5, (t.cot || []).length)) + ',1fr)';
+    g.style.setProperty('--cot', Math.max(1, Math.min(5, (t.cot || []).length)));
     pad.appendChild(g);
   };
 
@@ -203,7 +203,7 @@
       c.append(el('p', null, q.noidung), el('span', null, q.nguoi ? '— ' + q.nguoi : ''));
       g.appendChild(c);
     });
-    g.style.gridTemplateColumns = 'repeat(' + Math.min(2, Math.max(1, (t.trich || []).length)) + ',1fr)';
+    g.style.setProperty('--cot', Math.min(2, Math.max(1, (t.trich || []).length)));
     pad.appendChild(g);
   };
 
@@ -225,19 +225,28 @@
     if (t.hienqr !== false && C.qr && C.qr.bat) pad.appendChild(qrBox());
   };
 
+  // Thư viện QR (56 KB) chỉ tải khi thật sự có mã QR cần hiện
+  let qrTai = null;
+  const taiQr = () => qrTai || (qrTai = new Promise((ok, loi) => {
+    if (window.qrcode) return ok();
+    const sc = document.createElement('script');
+    sc.src = 'vendor/qrcode.js'; sc.onload = ok; sc.onerror = loi;
+    document.head.appendChild(sc);
+  }));
   function qrBox() {
     const b = el('div', 'qrbox a d4');
     let url = String(C.qr.url || '').trim();
-    if (!/^https?:\/\//i.test(url)) url = location.origin + location.pathname.replace(/quantri\.html$/, '');
-    try {
+    if (!/^https?:\/\//i.test(url)) url = location.origin + location.pathname.replace(/(index|quantri)\.html$/, '');
+    const img = el('img');
+    img.alt = 'Mã QR: ' + url;
+    img.width = img.height = 198;
+    b.appendChild(img);
+    taiQr().then(() => {
       const q = qrcode(0, 'M');
       q.addData(url);
       q.make();
-      const img = el('img');
       img.src = q.createDataURL(6, 0);
-      img.alt = 'Mã QR: ' + url;
-      b.appendChild(img);
-    } catch (_) { b.appendChild(el('p', null, url)); }
+    }).catch(() => img.replaceWith(el('p', null, url)));
     if (C.qr.chuthich) b.appendChild(el('p', null, C.qr.chuthich));
     return b;
   }
@@ -255,6 +264,9 @@
     document.getElementById('bAdmin').hidden = C.nutquantri === false || PREVIEW;
     document.getElementById('bPlay').hidden = !(C.tuchay && C.tuchay.bat);
     document.getElementById('bNotes').hidden = !(C.ghichu && C.ghichu.bat);
+    const nhac = C.nhac || {};
+    document.getElementById('bMusic').hidden = !nhac.bat || PREVIEW;
+    if (window.CDS_NHAC && !PREVIEW) window.CDS_NHAC.caiDat(nhac);
   }
 
   function build(data, keepIndex) {
@@ -322,12 +334,17 @@
     document.getElementById('rail').style.opacity = s.dataset.y ? 1 : 0;
     [...ryrs.children].forEach((d, k) => { d.classList.toggle('cur', k === idx); d.classList.toggle('done', idx >= 0 && k < idx); });
     rfill.style.width = idx < 0 ? '0' : (idx / Math.max(1, years.length - 1) * 100) + '%';
-    document.getElementById('pg').textContent = (i + 1) + ' / ' + slides.length;
+    soTrang();
     s.querySelectorAll('[data-count]').forEach(countUp);
     if (!PREVIEW) history.replaceState(null, '', location.search + '#' + (i + 1));
     if (!t0) t0 = Date.now();
     updateNotes();
     if (playing) schedule();
+  }
+  function soTrang() {
+    const t = (cur + 1) + ' / ' + slides.length;
+    document.getElementById('pg').textContent = t;
+    document.getElementById('pgm').textContent = t;
   }
   function setupMode() {
     if (io) { io.disconnect(); io = null; }
@@ -336,11 +353,11 @@
       io = new IntersectionObserver(es => es.forEach(e => {
         if (e.isIntersecting && !e.target.classList.contains('on')) {
           e.target.classList.add('on');
-          cur = slides.indexOf(e.target);
           e.target.querySelectorAll('[data-count]').forEach(countUp);
         }
       }), { threshold: 0.25 });
       slides.forEach(s => io.observe(s));
+      soTrang();
     } else {
       go(cur);
     }
@@ -424,6 +441,7 @@
   document.getElementById('bNext').onclick = e => { e.stopPropagation(); go(cur + 1); };
   document.getElementById('bPlay').onclick = e => { e.stopPropagation(); setPlay(!playing); };
   document.getElementById('bNotes').onclick = e => { e.stopPropagation(); toggleNotes(); };
+  document.getElementById('bMusic').onclick = e => { e.stopPropagation(); if (window.CDS_NHAC) window.CDS_NHAC.dao(); };
   document.getElementById('bFull').onclick = e => {
     e.stopPropagation();
     try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (_) { /* không hỗ trợ */ }
@@ -438,6 +456,7 @@
     else if (k === 'f' || k === 'F') document.getElementById('bFull').click();
     else if (k === 'a' || k === 'A') setPlay(!playing);
     else if (k === 'n' || k === 'N') toggleNotes();
+    else if ((k === 'm' || k === 'M') && window.CDS_NHAC && C.nhac && C.nhac.bat) window.CDS_NHAC.dao();
   });
   stage.addEventListener('click', e => {
     if (mob || PREVIEW || e.target.closest('button,a,#rail')) return;
@@ -453,6 +472,18 @@
     sx = null;
   });
   addEventListener('resize', fit);
+  // Điện thoại: trang hiện tại = trang có mép trên vừa qua 40% chiều cao màn hình (trang dài vẫn tính đúng)
+  let cuon = 0;
+  addEventListener('scroll', () => {
+    if (!mob || cuon) return;
+    cuon = requestAnimationFrame(() => {
+      cuon = 0;
+      const y = innerHeight * 0.4;
+      let k = 0;
+      slides.forEach((s, i) => { if (s.getBoundingClientRect().top <= y) k = i; });
+      if (k !== cur) { cur = k; soTrang(); }
+    });
+  }, { passive: true });
 
   // ---------------------------------------------------------------- khởi động
   // Dữ liệu chỉ lấy từ Supabase. Không đọc được thì báo rõ lý do trên màn hình.

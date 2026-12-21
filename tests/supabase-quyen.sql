@@ -47,5 +47,12 @@ begin; set local role authenticated; set local request.jwt.claims='{"role":"auth
 insert into storage.objects(bucket_id,name) values ('anh','20261221-0123456789ab.jpg'); select 'tai anh OK'; commit;
 begin; set local role authenticated; set local request.jwt.claims='{"role":"authenticated","email":"minhtuan@hcmussh.edu.vn"}';
 insert into storage.objects(bucket_id,name) values ('anh','../x.html'); rollback;
+\echo == 9b. nhạc: quản trị tải được mp3, tên lạ / đuôi lạ bị chặn, người lạ bị chặn
+begin; set local role authenticated; set local request.jwt.claims='{"role":"authenticated","email":"minhtuan@hcmussh.edu.vn"}';
+insert into storage.objects(bucket_id,name) values ('nhac','20261221-0123456789ab.mp3'); select 'tai nhac OK'; commit;
+begin; set local role authenticated; set local request.jwt.claims='{"role":"authenticated","email":"minhtuan@hcmussh.edu.vn"}';
+insert into storage.objects(bucket_id,name) values ('nhac','20261221-0123456789ab.html'); rollback;
+begin; set local role authenticated; set local request.jwt.claims='{"role":"authenticated","email":"ke-la@gmail.com"}';
+insert into storage.objects(bucket_id,name) values ('nhac','20261221-0123456789ab.mp3'); rollback;
 \echo == 10. capnhat trong data đã đổi
 select data->>'capnhat' is not null as co_capnhat, nguoisua from public.noidung;

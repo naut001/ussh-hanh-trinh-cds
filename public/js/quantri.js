@@ -75,7 +75,7 @@
   }
 
   // ---------------------------------------------------------------- trạng thái
-  let me = null, D = null, images = [], sel = 0;
+  let me = null, D = null, images = [], nhacDs = null, sel = 0;
   const dirty = { trang: false, caidat: false, chiso: false };
   const anyDirty = () => Object.values(dirty).some(Boolean);
   function touch(part) {
@@ -84,6 +84,8 @@
     b.disabled = false; b.textContent = 'Lưu thay đổi'; b.classList.add('dirty');
     schedulePreview();
     if (part === 'trang') drawList();
+    // Đang nghe thử nhạc: áp dụng ngay âm lượng / nguồn vừa đổi
+    if (part === 'caidat' && window.CDS_NHAC && window.CDS_NHAC.dangPhat()) window.CDS_NHAC.caiDat(Object.assign({}, D.caidat.nhac, { bat: true, tudong: false }));
   }
   function cleanAll() {
     Object.keys(dirty).forEach(k => { dirty[k] = false; });
@@ -364,6 +366,7 @@
   function drawSettings() {
     const c = D.caidat;
     c.thanhnam = c.thanhnam || {}; c.tuchay = c.tuchay || {}; c.ghichu = c.ghichu || {}; c.qr = c.qr || {};
+    c.nhac = Object.assign({ bat: false, nguon: 'tao', tep: '', amluong: 40, tudong: false }, c.nhac || {});
     const f = $('#cform');
     f.innerHTML = '';
     const F = (o, k, l, ty, opt) => field(o, k, l, ty, opt, 'caidat');
@@ -383,10 +386,56 @@
           F(c.tuchay, 'giay', 'Số giây mỗi trang', 'number', { min: 3, max: 120 }), F(c.tuchay, 'lap', 'Hết trang cuối thì quay lại từ đầu', 'check'))),
       el('div', { class: 'card' }, el('h2', { text: 'Ghi chú người nói' }),
         F(c.ghichu, 'bat', 'Bật ghi chú (nút ✎, phím N, cửa sổ người trình bày riêng)', 'check')),
+      el('div', { class: 'card' }, el('h2', { text: 'Nhạc nền' }),
+        el('div', { class: 'g2' },
+          F(c.nhac, 'bat', 'Bật nhạc nền (nút ♪, phím M khi trình chiếu)', 'check'),
+          F(c.nhac, 'tudong', 'Tự phát ở lần bấm / chạm đầu tiên', 'check', { tip: 'Trình duyệt không cho phát nhạc trước khi người xem thao tác' }),
+          F(c.nhac, 'nguon', 'Nguồn nhạc', 'seg', { tao: 'Nhạc dịu tự tạo (không cần tệp)', tep: 'Tệp nhạc tải lên' }),
+          nhacTep(c.nhac),
+          F(c.nhac, 'amluong', 'Âm lượng', 'range', { full: 1 }),
+          el('div', { class: 'full' }, el('button', { type: 'button', class: 'btn sec', 'data-nhac': true, text: '♪ Nghe thử / dừng', onclick: () => {
+            if (!window.CDS_NHAC) return;
+            window.CDS_NHAC.caiDat(Object.assign({}, c.nhac, { bat: true, tudong: false }));
+            window.CDS_NHAC.dao();
+            if (c.nhac.nguon === 'tep' && !window.CDS_NHAC.urlAnToan(c.nhac.tep)) toast('Chưa chọn tệp nhạc', true);
+          } })))),
       el('div', { class: 'card' }, el('h2', { text: 'Mã QR' }),
         el('div', { class: 'g2' }, F(c.qr, 'bat', 'Hiện mã QR ở trang Kết thúc', 'check', { full: 1 }),
           F(c.qr, 'url', 'Địa chỉ mã QR dẫn tới', 'text', { full: 1, tip: 'Để trống: dùng địa chỉ trang trình chiếu hiện tại' }),
           F(c.qr, 'chuthich', 'Chú thích dưới mã', 'text', { full: 1 }))));
+  }
+
+  // Chọn hoặc tải tệp nhạc nền (Supabase, kho "nhac")
+  function nhacTep(n) {
+    const s = el('select');
+    const ten = u => decodeURIComponent(String(u).replace(/^.*\//, ''));
+    const fill = () => {
+      s.innerHTML = '';
+      s.append(el('option', { value: '', text: nhacDs === null ? 'Đang tải danh sách…' : '(chưa chọn)' }));
+      const ds = (nhacDs || []).slice();
+      if (n.tep && !ds.includes(n.tep)) ds.unshift(n.tep);
+      ds.forEach(u => s.append(el('option', { value: u, text: ten(u), selected: u === n.tep })));
+    };
+    fill();
+    if (nhacDs === null) call('GET', 'api/nhac').then(j => { nhacDs = j.nhac || []; fill(); }).catch(() => { nhacDs = []; fill(); });
+    s.onchange = () => { n.tep = s.value; touch('caidat'); };
+    const file = el('input', { type: 'file', accept: 'audio/mpeg,audio/mp4,audio/x-m4a,audio/ogg,.mp3,.m4a,.ogg', hidden: true });
+    file.onchange = async () => {
+      const f = file.files[0];
+      if (!f) return;
+      if (f.size > 15 * 1024 * 1024) { toast('Tệp nhạc quá 15 MB', true); file.value = ''; return; }
+      try {
+        toast('Đang tải nhạc lên…');
+        const j = await call('POST', 'api/nhac', undefined, f);
+        nhacDs = [j.nhac].concat(nhacDs || []); n.tep = j.nhac; n.nguon = 'tep';
+        touch('caidat'); drawSettings();
+        toast('Đã tải nhạc lên');
+      } catch (err) { toast(err.message, true); }
+      file.value = '';
+    };
+    return el('label', { class: 'full' }, 'Tệp nhạc (dùng khi chọn “Tệp nhạc tải lên”)',
+      el('div', { class: 'g2' }, s, el('button', { type: 'button', class: 'btn sec', text: 'Tải nhạc lên (MP3, M4A, OGG ≤ 15 MB)', onclick: () => file.click() })), file,
+      el('div', { class: 'hint', text: 'Chỉ dùng bản nhạc Trường có quyền sử dụng. Nhạc tự tạo thì không lo bản quyền.' }));
   }
 
   // ---------------------------------------------------------------- chỉ số

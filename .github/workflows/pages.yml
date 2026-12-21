@@ -45,7 +45,7 @@ jobs:
           mkdir -p _site
           cp -r public/. _site/
           printf "window.CDS_CAUHINH = { supabaseUrl: '%s', supabaseKey: '%s' };\n" "$SB" "$SUPABASE_KEY" > _site/js/cauhinh.js
-          CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $SB; font-src 'self'; connect-src 'self' $SB; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
+          CSP="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: $SB; media-src 'self' $SB; font-src 'self'; connect-src 'self' $SB; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'"
           for f in _site/*.html; do
             sed -i "s|<meta charset=\"utf-8\">|<meta charset=\"utf-8\">\n<meta http-equiv=\"Content-Security-Policy\" content=\"$CSP\">\n<meta name=\"referrer\" content=\"strict-origin-when-cross-origin\">|" "$f"
           done

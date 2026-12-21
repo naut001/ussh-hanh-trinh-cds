@@ -27,6 +27,9 @@
   - Phiên quản trị: không thao tác 60 phút hoặc quá 8 giờ thì tự đăng xuất (`supabase.js`). `quantri.js` tự ẩn nếu bị nhúng trong khung của trang khác.
   - Người xem chỉ đọc được cột `id, data, capnhat` của `noidung` (không thấy `nguoisua`).
   - `public/js/supabase.js`: gọi thẳng REST (`auth/v1`, `rest/v1`, `storage/v1`), không dùng supabase-js. Nó ánh xạ các lời gọi `api/...` sang Supabase, nên `quantri.js` chỉ có một hàm `call()`.
+  - **Nhạc nền** (`public/js/nhac.js`, `caidat.nhac = {bat, nguon: 'tao'|'tep', tep, amluong, tudong}`): 'tao' = nhạc dịu tạo bằng Web Audio (không tệp, không bản quyền); 'tep' = tệp trong kho Supabase `nhac` (≤ 15 MB, MP3/M4A/OGG) hoặc `assets/audio/`. Nút ♪ / phím M. Trình duyệt chặn tự phát: "tudong" = phát ở lần bấm đầu tiên. CSP cần `media-src 'self' <supabase>`.
+  - **Điện thoại** (`body.mob`): các trang xếp dọc để cuộn; thanh điều hướng nổi ở đáy (nút 48 px, số trang `#pgm`). Số cột lưới đặt bằng biến CSS `--cot` (KHÔNG đặt `grid-template-columns` inline, vì sẽ đè CSS điện thoại). Trang quản trị: nút Lưu nổi góc dưới khi ≤ 760 px.
+  - `vendor/qrcode.js` chỉ tải khi có mã QR cần hiện.
   - Trang chiếu không có dữ liệu dự phòng: Supabase lỗi thì hiện màn "Chưa tải được nội dung" và nút Tải lại.
   - Trang quản trị: không có thẻ Tài khoản, không có quyền Biên tập. Danh sách người được sửa = bảng `quantri` trong `supabase.sql`; tài khoản tạo ở Supabase → Authentication → Users.
 - **`supabase.sql`:** cài đặt toàn bộ Supabase, chạy lại được nhiều lần.
@@ -49,7 +52,7 @@
 ```bash
 npm start          # http://127.0.0.1:3000 + Supabase GIẢ LẬP ở 127.0.0.1:54321 (in email + mật khẩu thử); tự thay cauhinh.js khi phục vụ, KHÔNG cần sửa file
 npm run xem-that   # http://127.0.0.1:3000 dùng Supabase thật, đọc SUPABASE_URL/SUPABASE_KEY từ .env
-npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (15 kiểm thử)
+npm test           # tests/kiem-thu.js: web tĩnh + supabase.js với Supabase giả lập (18 kiểm thử)
 psql -d <db_trống> -f tests/supabase-quyen.sql   # kiểm tra phân quyền của supabase.sql trên PostgreSQL thật
 ```
 - **Người viết commit:** `Nguyen Minh Tuan <minhtuan@hcmussh.edu.vn>`. Thông điệp commit viết bằng tiếng Việt.

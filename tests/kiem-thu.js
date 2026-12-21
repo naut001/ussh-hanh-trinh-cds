@@ -19,7 +19,7 @@ function napSB(cauhinh) {
   const kho = new Map();
   const win = { CDS_CAUHINH: cauhinh };
   const ctx = {
-    window: win, fetch, atob, crypto: globalThis.crypto || require('crypto').webcrypto, console, Uint8Array, Date, JSON, Error, Array, String, Number, Object, URL,
+    window: win, fetch, atob, Blob, crypto: globalThis.crypto || require('crypto').webcrypto, console, Uint8Array, Date, JSON, Error, Array, String, Number, Object, URL,
     sessionStorage: { getItem: k => (kho.has(k) ? kho.get(k) : null), setItem: (k, v) => kho.set(k, String(v)), removeItem: k => kho.delete(k) }
   };
   vm.runInNewContext(fs.readFileSync(path.join(GOC, 'public/js/supabase.js'), 'utf8'), ctx);
@@ -99,6 +99,29 @@ function napSB(cauhinh) {
     await SB.call('POST', 'api/dangxuat');
     const j = await SB.call('POST', 'api/dangnhap', { tendangnhap: 'MinhTuan', matkhau });
     assert.strictEqual(j.toi.tendangnhap, 'minhtuan@hcmussh.edu.vn');
+  });
+  await thu('nhạc nền: tải MP3 lên, có trong danh sách, phát được qua đường dẫn công khai', async () => {
+    const f = new Blob([Buffer.from('ID3 thu nhac')], { type: 'audio/mpeg' });
+    const u = (await SB.call('POST', 'api/nhac', undefined, f)).nhac;
+    assert.ok(u.startsWith(SB.nhacPublic) && /\.mp3$/.test(u), u);
+    assert.ok((await SB.call('GET', 'api/nhac')).nhac.includes(u));
+    const r = await fetch(u);
+    assert.strictEqual(r.status, 200);
+    assert.strictEqual(r.headers.get('content-type'), 'audio/mpeg');
+  });
+  await thu('nhạc nền: từ chối tệp không phải nhạc, tệp quá 15 MB', async () => {
+    await assert.rejects(SB.call('POST', 'api/nhac', undefined, new Blob(['<html>'], { type: 'text/html' })), /Chỉ nhận nhạc/);
+    const to = { type: 'audio/mpeg', name: 'a.mp3', size: 16 * 1024 * 1024 };
+    await assert.rejects(SB.call('POST', 'api/nhac', undefined, to), /quá lớn/);
+  });
+  await thu('nhạc nền chỉ phát tệp của Trường (assets/audio hoặc kho nhac của Supabase đã cấu hình)', async () => {
+    const win = { CDS_SB: { bat: true, nhacPublic: 'https://abc.supabase.co/storage/v1/object/public/nhac/' } };
+    vm.runInNewContext(fs.readFileSync(path.join(GOC, 'public/js/nhac.js'), 'utf8'), { window: win, document: {}, addEventListener() {}, removeEventListener() {} });
+    const u = win.CDS_NHAC.urlAnToan;
+    assert.ok(u('assets/audio/nen.mp3'));
+    assert.ok(u('https://abc.supabase.co/storage/v1/object/public/nhac/20261221-0123456789ab.mp3'));
+    for (const x of ['https://evil.com/a.mp3', 'javascript:alert(1)', 'assets/audio/../../x.mp3', 'https://abc.supabase.co/storage/v1/object/public/anh/a.mp3', 'assets/audio/a.html'])
+      assert.strictEqual(u(x), '', x);
   });
   await thu('không còn quản lý nhiều tài khoản', async () => {
     await assert.rejects(SB.call('GET', 'api/taikhoan'), /Không hỗ trợ/);

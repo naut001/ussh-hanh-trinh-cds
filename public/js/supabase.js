@@ -17,6 +17,8 @@
 
   const BUCKET = 'anh';
   const ANH_PUBLIC = URL0 + '/storage/v1/object/public/' + BUCKET + '/';
+  const NHAC_PUBLIC = URL0 + '/storage/v1/object/public/nhac/';
+  const LOAI_NHAC = { 'audio/mpeg': 'mp3', 'audio/mp3': 'mp3', 'audio/mp4': 'm4a', 'audio/x-m4a': 'm4a', 'audio/aac': 'm4a', 'audio/ogg': 'ogg' };
   const SS = 'cds_sb_phien';
   const MIEN_MACDINH = 'hcmussh.edu.vn'; // tên đăng nhập không có @ thì hiểu là @hcmussh.edu.vn
   const RANH_TOIDA = 60 * 60 * 1000;     // không thao tác 60 phút: tự đăng xuất
@@ -127,6 +129,22 @@
     return ANH_PUBLIC + ten;
   }
 
+  async function dsNhac(at) {
+    const ds = await req('POST', '/storage/v1/object/list/nhac', { token: at, body: { prefix: '', limit: 200, sortBy: { column: 'created_at', order: 'desc' } } });
+    return (ds || []).filter(o => o && o.id && /\.(mp3|m4a|ogg)$/i.test(o.name)).map(o => NHAC_PUBLIC + encodeURIComponent(o.name));
+  }
+  async function taiNhac(at, f) {
+    const duoi = LOAI_NHAC[f.type] || ({ mp3: 'mp3', m4a: 'm4a', ogg: 'ogg' })[String(f.name || '').split('.').pop().toLowerCase()];
+    if (!duoi) throw loi('Chỉ nhận nhạc MP3, M4A, OGG', 415);
+    if (f.size > 15 * 1024 * 1024) throw loi('Tệp nhạc quá lớn (tối đa 15 MB)', 413);
+    const loai = { mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg' }[duoi];
+    const ngau = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join('');
+    const ten = new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + ngau + '.' + duoi;
+    await req('POST', '/storage/v1/object/nhac/' + ten, { token: at, raw: new Blob([f], { type: loai }), headers: { 'x-upsert': 'false', 'cache-control': '31536000' } });
+    req('POST', '/rest/v1/rpc/ghi_nhatky', { token: at, body: { viec: 'Tải nhạc nền lên: ' + ten } }).catch(() => {});
+    return NHAC_PUBLIC + ten;
+  }
+
   // Trang quản trị gọi theo tên api/... (giữ từ bản cũ); hàm này chuyển từng lời gọi sang Supabase.
   async function call(method, url, body, raw) {
     const r = method + ' ' + url;
@@ -157,6 +175,8 @@
     }
     if (r === 'GET api/anh') return { anh: (await dsAnh(at)).concat(ANH_GOC) };
     if (r === 'POST api/anh') return { anh: await taiAnh(at, raw) };
+    if (r === 'GET api/nhac') return { nhac: await dsNhac(at) };
+    if (r === 'POST api/nhac') return { nhac: await taiNhac(at, raw) };
     if (r === 'GET api/nhatky') {
       const rows = await req('GET', '/rest/v1/nhatky?select=luc,nguoi,viec&order=id.desc&limit=300', { token: at });
       return { nhatky: (rows || []).map(x => ({ luc: x.luc, nguoi: x.nguoi, viec: x.viec })) };
@@ -165,5 +185,5 @@
   }
   const ANH_GOC = ['campus', 'crowd', 'flag', 'future', 'grad', 'green', 'laptop', 'reading'].map(n => 'assets/img/' + n + '.jpg');
 
-  window.CDS_SB = { bat: true, url: URL0, anhPublic: ANH_PUBLIC, call, docNoiDung };
+  window.CDS_SB = { bat: true, url: URL0, anhPublic: ANH_PUBLIC, nhacPublic: NHAC_PUBLIC, call, docNoiDung };
 })();

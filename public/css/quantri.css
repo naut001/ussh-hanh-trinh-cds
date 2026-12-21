@@ -149,3 +149,10 @@ input[type=range]{padding:0;border:0;accent-color:var(--blue)}
 
 .nenL{display:grid;gap:6px;align-content:start}
 .mt10{margin-top:10px}
+
+/* Điện thoại: nút Lưu nổi ở góc dưới, luôn bấm được (thanh thẻ cuộn ngang nên nút có thể bị đẩy ra ngoài) */
+@media (max-width:760px){
+  .savebtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:50;margin:0;padding:14px 20px;font-size:15px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .savebtn:disabled{opacity:.85}
+  .pane{padding-bottom:96px}
+}
